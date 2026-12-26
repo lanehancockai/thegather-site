@@ -6,9 +6,9 @@
      holes; the words, church, form, and footer sit above this layer and stay.
    - Edge, from the hole outward: a thin flickering orange ember line, a dark
      charred rim, and an uneven brown scorch stain, like real burnt paper.
-   - One to four tall, curved flames stand on the burning edge at a time, follow
-     it as it moves, and die down; the edge beside them glows brightest. The rest
-     of the edge is a sooty, curled char band (Lane's burning paper photos).
+   - One small flame per hole, two at most. It stays lit, moves out with the edge,
+     and creeps along it; it only goes out when its paper is gone. The rest of
+     the edge is a sooty, curled char band (Lane's burning paper photos).
    - Bits of ash and a few sparks lift off the edge, drift, and fade (their own
      canvas, .ash, behind the words).
    - Remembered on the visitor's own device (localStorage "gather-burn": the two
@@ -155,32 +155,39 @@
     NOISE,
     'vec4 cell(vec2 p){ return texelFetch(uDetail, clamp(ivec2(p.x * uPx, (uSize.y - p.y) * uPx), ivec2(0), textureSize(uDetail, 0) - 1), 0); }',
     'float dist(vec4 t){ return (floor(t.r * 255.0 + 0.5) * 256.0 + floor(t.g * 255.0 + 0.5)) / 65535.0 * uSpan + uLo - uFront; }',
+    'vec2 tongue(vec2 q, float H, float s){            // how solid, and how hot',
+    '  float up = -q.y / H;',
+    '  if (up < -0.14 || up > 1.08 || abs(q.x) > H * 0.62) return vec2(0.0);',
+    '  float u = clamp(up, 0.0, 1.0), t = uTime;',
+    '  float cx = H * (pow(u, 1.35) * 0.66 * (vn(vec2(s * 3.7 + 1.3, u * 1.25 - t * 0.80)) - 0.5) + u * 0.24 * (vn(vec2(s * 5.1 + 8.6, u * 3.3 - t * 2.0)) - 0.5));',
+    '  float wd = H * 0.150 * smoothstep(-0.14, 0.24, up) * pow(1.0 - u, 0.72) * (0.70 + 0.60 * vn(vec2(s * 9.0 + 2.2, u * 2.4 - t * 1.7))) + 0.4;',
+    '  float x = (q.x - cx) / wd + (vn(vec2(q.x / 9.0 + s, (q.y + t * 62.0) / 22.0)) - 0.5) * 0.50;',
+    '  float body = 1.0 - smoothstep(0.18, 1.12, abs(x));',
+    '  body *= (1.0 - smoothstep(0.50, 1.04, up)) * smoothstep(-0.14, 0.14, up);',
+    '  return vec2(body, body * (1.0 - 0.72 * u));',
+    '}',
     'void main(){',
     '  vec2 px = vUv * uView - uOff;                     // CSS px on the paper',
     '  vec3 col = vec3(0.0); float a = 0.0;',
     '',
-    '  // the tall flames: a tapering tongue on a curving spine, waves travelling up it',
+    '  // the tall flames: each one is a tongue with a smaller one beside it',
     '  vec3 fcol = vec3(0.0); float fa = 0.0, lit = 0.0, warm = 0.0;',
     '  for (int i = 0; i < 4; i++) {',
     '    vec4 F = uFire[i];',
     '    if (F.w <= 0.0) continue;',
     '    vec2 q = px - F.xy;',
-    '    lit = max(lit, F.w * exp(-dot(q, q) / 2200.0));',
+    '    lit = max(lit, F.w * exp(-dot(q, q) / 700.0));',
     '    vec2 hq = (q + vec2(0.0, F.z * 0.4)) / vec2(F.z * 0.6, F.z * 0.8);',
     '    warm += F.w * exp(-dot(hq, hq) * 2.2);',
-    '    float up = -q.y / F.z;',
-    '    if (up < -0.1 || up > 1.05 || abs(q.x) > F.z * 0.6) continue;',
-    '    float s = uSeed[i], u = clamp(up, 0.0, 1.0);',
-    '    float cx = F.z * (u * (0.17 * sin(u * 3.6 - uTime * 2.0 + s) + 0.05 * sin(u * 8.0 - uTime * 4.1 + s * 1.7)) + 0.12 * sin(s * 3.1) * u * u);',
-    '    float wd = F.z * 0.125 * smoothstep(-0.10, 0.26, up) * pow(1.0 - u, 0.8) + 0.5;',
-    '    float x = (q.x - cx) / wd + (vn(vec2(q.x / 10.0 + s, (q.y + uTime * 58.0) / 24.0)) - 0.5) * 0.55;',
-    '    float body = 1.0 - smoothstep(0.30, 1.0, abs(x));',
-    '    body *= mix(1.0, smoothstep(0.20, 0.52, vn(vec2(s * 7.0, up * 3.2 - uTime * 1.5))), smoothstep(0.48, 0.74, up));   // the tip breaks off now and then',
-    '    float f = body * (1.0 - smoothstep(0.62, 1.03, up)) * smoothstep(-0.10, 0.08, up) * F.w;',
-    '    float heat = body * (1.0 - 0.78 * u);',
-    '    vec3 c = mix(vec3(0.78, 0.15, 0.02), vec3(1.0, 0.44, 0.07), smoothstep(0.08, 0.50, heat));',
-    '    c = mix(c, vec3(1.0, 0.80, 0.42), smoothstep(0.55, 0.98, heat));',
-    '    f *= 0.92; fcol = c * f + fcol * (1.0 - f); fa = f + fa * (1.0 - f);',
+    '    float s = uSeed[i];',
+    '    vec2 A = tongue(q, F.z, s);',
+    '    float side = vn(vec2(s * 2.0, uTime * 0.23)) - 0.5;          // the small one drifts from side to side and comes and goes',
+    '    vec2 B = tongue(q - vec2(F.z * 0.34 * side, 0.0), F.z * (0.34 + 0.36 * vn(vec2(s + 40.0, uTime * 0.55))), s + 17.0);',
+    '    float body = 1.0 - (1.0 - A.x) * (1.0 - 0.8 * B.x), heat = max(A.y, 0.9 * B.y);',
+    '    float f = body * F.w;',
+    '    vec3 c = mix(vec3(0.66, 0.11, 0.01), vec3(1.0, 0.43, 0.07), smoothstep(0.05, 0.46, heat));',
+    '    c = mix(c, vec3(1.0, 0.82, 0.48), smoothstep(0.50, 0.95, heat));',
+    '    f *= 0.88; fcol = c * f + fcol * (1.0 - f); fa = f + fa * (1.0 - f);',
     '  }',
     '',
     '  if (px.x >= -1.5 && px.y >= -1.5 && px.x <= uSize.x + 1.5 && px.y <= uSize.y + 1.5) {   // a hair past the paper, so no sliver of its edge is left',
@@ -206,7 +213,7 @@
     '      col *= 1.0 - b; a = b + a * (1.0 - b);',
     '      // ember line: hot beside a flame, smouldering in slow patches elsewhere',
     '      float smoulder = smoothstep(0.42, 0.72, vn(px / 48.0 + vec2(uTime * 0.09, -uTime * 0.06)));',
-    '      float hot = max(lit, 0.18 + 0.55 * smoulder);',
+    '      float hot = max(lit, 0.16 + 0.30 * smoulder);',
     '      float fl = (0.55 + 0.45 * vn(px / 22.0 + vec2(uTime * 0.7, -uTime * 0.45))) * hot;',
     '      float e = exp(-abs(v - 0.6) / 1.1) * fl * (1.0 - b * 0.85);',
     '      float g = exp(-max(v, 0.0) / 7.0) * 0.18 * fl * (1.0 - b);',
@@ -214,25 +221,28 @@
     '      col += ember * e + vec3(0.9, 0.35, 0.08) * g; a = max(a, clamp(e + g, 0.0, 1.0));',
     '      // low fire along the edge at the foot of each flame: look down for the edge just below',
     '      if (lit > 0.03) {',
-    '        float tongue = 0.7 * vn(vec2(px.x / 7.0, (px.y + uTime * 44.0) / 24.0)) + 0.3 * vn(vec2(px.x / 3.0 + 9.0, (px.y + uTime * 60.0) / 12.0));',
-    '        float hgt = (3.0 + 40.0 * tongue * tongue) * lit;',
+    '        float lick = 0.7 * vn(vec2(px.x / 7.0, (px.y + uTime * 44.0) / 24.0)) + 0.3 * vn(vec2(px.x / 3.0 + 9.0, (px.y + uTime * 60.0) / 12.0));',
+    '        float hgt = min((1.5 + 10.0 * lick * lick) * lit, 12.0);',
     '        float sway = (vn(vec2(px.x / 14.0, (px.y + uTime * 34.0) / 13.0)) - 0.5) * 0.9;',
     '        float fire = 0.0, w0 = v;',
-    '        for (int i = 1; i <= 16; i++) {',
+    '        for (int i = 1; i <= 7; i++) {                // how close the edge passes, softer the higher it is (no hard steps on steep edges)',
     '          float dy = float(i) * 2.0;',
     '          if (dy - 2.0 > hgt) break;',
     '          float w = dist(cell(px + vec2(sway * dy, dy)));',
-    '          if (w * w0 <= 0.0) { fire = max(0.0, 1.0 - (dy - 2.0 + 2.0 * abs(w0) / max(abs(w0) + abs(w), 0.001)) / hgt); break; }',
+    '          float near = w * w0 <= 0.0 ? 0.0 : min(abs(w0), abs(w));',
+    '          float at = dy - 2.0 + 2.0 * abs(w0) / max(abs(w0) + abs(w), 0.001);',
+    '          float soft = 2.4 + 0.16 * dy;',
+    '          fire = max(fire, max(0.0, 1.0 - at / hgt) * exp(-near * near / (2.0 * soft * soft)));',
     '          w0 = w;',
     '        }',
-    '        float k = smoothstep(0.0, 0.8, fire) * 0.75 * min(1.0, lit * 1.6);',
+    '        float k = smoothstep(0.0, 0.8, fire) * 0.60 * min(1.0, lit * 1.6);',
     '        vec3 c = mix(mix(vec3(0.72, 0.13, 0.02), vec3(1.0, 0.42, 0.08), smoothstep(0.05, 0.5, fire)), vec3(1.0, 0.76, 0.36), smoothstep(0.55, 1.0, fire));',
     '        col = c * k + col * (1.0 - k); a = k + a * (1.0 - k);',
     '      }',
     '    }',
     '  }',
     '  // warm light the flames throw on the paper and the dark',
-    '  float wl = min(warm, 1.3) * 0.11;',
+    '  float wl = min(warm, 1.3) * 0.085;',
     '  col += vec3(0.95, 0.40, 0.11) * wl * (1.0 - 0.45 * a); a = max(a, wl);',
     '  col = fcol + col * (1.0 - fa); a = fa + a * (1.0 - fa);',
     '  o = vec4(min(col, vec3(a)), a) * uIntro;',
@@ -351,9 +361,9 @@
     gl.uniform2f(UM.uView, VW, VH); gl.uniform2f(UM.uOff, OX, OY);
     var F = new Float32Array(16), S = new Float32Array(4);
     fires.forEach(function (f, i) {
-      var k = Math.min(1, f.age / 1.4) * Math.min(1, Math.max(0, f.life - f.age) / 1.6);
+      var k = f.k;
       F[i * 4] = f.x; F[i * 4 + 1] = f.y; F[i * 4 + 3] = k;
-      F[i * 4 + 2] = f.h * (0.45 + 0.55 * k) * (0.90 + 0.07 * Math.sin(now / 310 + f.seed) + 0.05 * Math.sin(now / 127 + f.seed * 2));
+      F[i * 4 + 2] = f.h * (0.45 + 0.55 * k) * (0.93 + 0.05 * Math.sin(now / 310 + f.seed) + 0.03 * Math.sin(now / 127 + f.seed * 2));
       S[i] = f.seed;
     });
     gl.uniform4fv(UM.uFire, F); gl.uniform1fv(UM.uSeed, S);
@@ -380,48 +390,101 @@
     edge.length = 0;
     for (var i = 0; i < order.length; i++) if (Math.abs(order[i] - f) < 2) edge.push(i);
   }
-  /* the tall flames: a few at a time, standing on the edge and following it as it burns */
-  var fires = [], nextFire = 0;
+  /* The flames: one for each hole, and it stays lit (Lane 2026-12-26: they must not stop and start somewhere else).
+     A flame sits on the burning edge, moves out with it, and creeps along it, mostly around the bottom of its hole
+     where it can rise into the dark. It swells and sinks but never jumps. It only goes out when the paper under it
+     is gone. A new one is lit only if none are left, on the paper nearest to where the last one died. */
+  var fires = [], lit = [], FW = 0, FH = 0, cold = 0, lastX = 0, lastY = 0;
+  function near(x, y, r) {                      /* burn order around a point, averaged a little */
+    var cx = Math.round(x / 3), cy = Math.round(y / 3), sum = 0, n = 0;
+    for (var j = -r; j <= r; j++) for (var i = -r; i <= r; i++) {
+      sum += order[Math.max(0, Math.min(EH - 1, cy + j)) * EW + Math.max(0, Math.min(EW - 1, cx + i))]; n++;
+    }
+    return sum / n;
+  }
+  function seat(s, line) {                      /* where a hole's flame first stands: the edge below its starting spot */
+    var lo = 1e9, lx = 0, ly = 0, x, y;
+    for (y = s[1] * H - 39; y <= s[1] * H + 39; y += 3) for (x = s[0] * W - 39; x <= s[0] * W + 39; x += 3) {
+      if (x < 0 || y < 0 || x > W || y > H) continue;
+      var o = near(x, y, 1); if (o < lo) { lo = o; lx = x; ly = y; }
+    }
+    if (line < lo + 9) return null;             /* no real hole yet */
+    var turn = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5, 2.2, -2.2, 3.1];
+    for (var a = 0; a < turn.length; a++) for (var r = 3; ; r += 3) {
+      x = lx + Math.sin(turn[a]) * r; y = ly + Math.cos(turn[a]) * r;
+      if (x < 0 || y < 0 || x > W || y > H) break;
+      if (near(x, y, 1) > line) return { x: x, y: y, lo: lo };
+    }
+    return { gone: true };
+  }
+  function light(x, y, lo) { fires.push({ x: x, y: y, lo: lo, h: 10, k: 0, v: 0, seed: rand(0, 60), age: 0, lost: 0 }); }
   function tend(dt, now) {
+    var p = progress(), line = frontPx(p), pace = (frontPx(p + 0.001) - line) / 0.001 / TOTAL, i, f;
+    if (FW !== W || FH !== H) {                 /* the paper changed size: keep each flame at its place */
+      fires.forEach(function (g) { g.x *= W / (FW || W); g.y *= H / (FH || H); });
+      FW = W; FH = H;
+    }
     if (now - lastScan > 400) {
       findEdge(); lastScan = now;
-      fires.forEach(function (f) {
+      state.s.forEach(function (s, n) {
+        if (lit[n]) return;
+        var b = seat(s, line);
+        if (b) { lit[n] = true; if (!b.gone) light(b.x, b.y, b.lo); }
+      });
+      fires.forEach(function (g) {
         var best = 1e9;
         for (var n = 0; n < edge.length; n++) {
-          var x = (edge[n] % EW) * 3, y = Math.floor(edge[n] / EW) * 3, d = (x - f.x) * (x - f.x) + (y - f.y) * (y - f.y);
-          if (d < best) { best = d; f.tx = x; f.ty = y; }
+          var x = (edge[n] % EW) * 3 - g.x, y = Math.floor(edge[n] / EW) * 3 - g.y; best = Math.min(best, x * x + y * y);
         }
-        if (best > 1600) f.life = Math.min(f.life, f.age + 1.2);     /* its bit of paper is gone: die down */
+        g.gap = Math.sqrt(best);
       });
     }
-    for (var i = fires.length - 1; i >= 0; i--) {
-      var f = fires[i], k = Math.min(1, dt * 2.5);
-      f.age += dt; f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k;
-      if (f.age >= f.life) fires.splice(i, 1);
+    var cap = Math.max(42, Math.min(60, W * 0.11));      /* tallest a flame gets, in px */
+    for (i = fires.length - 1; i >= 0; i--) {
+      f = fires[i]; f.age += dt;
+      var gx = near(f.x + 9, f.y, 2) - near(f.x - 9, f.y, 2), gy = near(f.x, f.y + 9, 2) - near(f.x, f.y - 9, 2);   /* points from the hole into the paper */
+      if ((f.x <= 1 && gx < 0) || (f.x >= W - 1 && gx > 0)) gx = 0;      /* at the paper's own edge: slide along it */
+      if ((f.y <= 1 && gy < 0) || (f.y >= H - 1 && gy > 0)) gy = 0;
+      var g = Math.hypot(gx, gy) || 1e-6, slope = Math.max(0.5, g / 18); gx /= g; gy /= g;
+      var off = (line - near(f.x, f.y, 1)) / slope, most = 10 + 3 * pace;                /* how far the edge has moved on */
+      var drift = 3.2 * (Math.sin(f.age * 0.23 + f.seed) + 0.6 * Math.sin(f.age * 0.11 + f.seed * 2)) + 5 * gx, crowd = 1;
+      fires.forEach(function (o, n) {
+        if (o === f) return;
+        var ox = f.x - o.x, oy = f.y - o.y, d = Math.hypot(ox, oy) || 1;
+        if (d < 110) drift += 9 * (1 - d / 110) * (-gy * ox + gx * oy) / d;             /* two flames keep apart */
+        if (d < 24 && n < i) crowd = 0;                                                 /* or become one */
+      });
+      f.v += (drift - f.v) * Math.min(1, dt * 0.8);
+      var step = Math.max(-most, Math.min(most, off * 1.6));
+      f.x = Math.max(0, Math.min(W, f.x + (gx * step - gy * f.v) * dt));
+      f.y = Math.max(0, Math.min(H, f.y + (gy * step + gx * f.v) * dt));
+      var swell = 0.76 + 0.16 * Math.sin(f.age * 0.9 + f.seed) + 0.08 * Math.sin(f.age * 2.1 + f.seed * 3);
+      var tall = Math.min(cap, 9 + 0.34 * Math.max(0, line - f.lo)) * swell;
+      f.h += (tall - f.h) * Math.min(1, dt * 1.2);
+      var fuel = f.gap === undefined ? 1 : Math.max(0, Math.min(1, (42 - f.gap) / 24));  /* sinks as its paper runs out */
+      if (p > 0.985) fuel = 0;
+      var aim = fuel * crowd;
+      f.k += Math.max(-dt * 0.8, Math.min(dt * 0.4, aim - f.k));
+      f.lost = aim < 0.05 && f.k < 0.03 ? f.lost + dt : 0;
+      if (f.lost > 0.3 && f.age > 2) { lastX = f.x; lastY = f.y; fires.splice(i, 1); cold = 0; }
     }
-    var want = progress() > 0.985 || edge.length < 8 ? 0 : Math.min(W < 500 ? 3 : 4, 1 + Math.floor(edge.length / 230));
-    if (fires.length >= want || now < nextFire) return;
-    nextFire = now + rand(700, 2600);
-    var line = frontPx(progress()), pick = null, top = -1e9;
-    for (var t = 0; t < 14; t++) {
-      var e = edge[Math.floor(Math.random() * edge.length)], up = order[e - 5 * EW], down = order[e + 5 * EW];
-      var open = up === undefined || up < line, solid = down !== undefined && down > line;
-      if (!open && !(down < line)) continue;                         /* skip the tiny holes ahead of the edge */
-      var px = (e % EW) * 3, py = Math.floor(e / EW) * 3, near = 400;
-      fires.forEach(function (g) { near = Math.min(near, Math.hypot(g.x - px, g.y - py)); });
-      if (near < 70) continue;
-      var score = near * 0.25 + (open && solid ? 90 : 0) + rand(0, 90);   /* best where the flame rises into the dark */
-      if (score > top) { top = score; pick = [px, py]; }
+    if (fires.length || !lit.length || edge.length < 30 || p > 0.96) return;
+    cold += dt;
+    if (cold < 2.5) return;
+    var pick = -1, close = 1e9;
+    for (i = 0; i < edge.length; i++) {
+      var x = (edge[i] % EW) * 3, y = Math.floor(edge[i] / EW) * 3, d = Math.hypot(x - lastX, y - lastY);
+      if (d < close) { close = d; pick = i; }
     }
-    if (!pick) return;
-    var tall = Math.min(Math.max(82, Math.min(125, W * 0.22)), 18 + edge.length * 0.2) * rand(0.7, 1.15);
-    fires.push({ x: pick[0], y: pick[1], tx: pick[0], ty: pick[1], h: tall, seed: rand(0, 60), age: 0, life: rand(7, 16) });
+    light((edge[pick] % EW) * 3, Math.floor(edge[pick] / EW) * 3, line - 150);
   }
   function lift() {
     var i = edge[Math.floor(Math.random() * edge.length)], spark = Math.random() < 0.28, shape = [];
     for (var n = 0; n < 5; n++) shape.push(rand(0.45, 1));
+    var from = spark && fires.length ? fires[Math.floor(Math.random() * fires.length)] : null;   /* sparks come off a flame */
+    if (spark && (!from || from.k < 0.3)) return;
     bits.push({
-      x: offX + (i % EW) * 3, y: offY + Math.floor(i / EW) * 3,
+      x: offX + (from ? from.x + rand(-5, 5) : (i % EW) * 3), y: offY + (from ? from.y - rand(0, from.h * 0.5) : Math.floor(i / EW) * 3),
       vx: rand(-6, 6), vy: spark ? -rand(28, 62) : -rand(14, 38), fall: rand(8, 16),
       size: spark ? rand(0.6, 1.1) : rand(1.2, 3.8), spark: spark, shape: shape, grey: rand(95, 165),
       rot: rand(0, 6.28), spin: rand(-1.2, 1.2), flip: rand(0, 6.28), flips: rand(0.8, 2.4), sway: rand(0, 6.28),
@@ -504,9 +567,9 @@
 
   /* test hook, only with ?burn=fast: jump to a point in the burn (0 to 1) */
   if (FAST) window.gatherBurn = {
-    set: function (p, freeze) { if (done) { done = false; delete root.dataset.burnt; } lastScan = -1e9; fires.length = 0; state.t = p * TOTAL; hold = !!freeze; fit(); draw(performance.now()); if (!raf) update(); },
+    set: function (p, freeze) { if (done) { done = false; delete root.dataset.burnt; } lastScan = -1e9; fires.length = lit.length = 0; state.t = p * TOTAL; hold = !!freeze; fit(); draw(performance.now()); if (!raf) update(); },
     bits: bits, fires: fires,
-    spots: function (s, seed) { state.s = s; if (seed) state.seed = seed; ready = false; fit(); draw(performance.now()); },
+    spots: function (s, seed) { state.s = s; if (seed) state.seed = seed; fires.length = lit.length = 0; lastScan = -1e9; ready = false; fit(); draw(performance.now()); },
     lose: function () { var x = gl.getExtension('WEBGL_lose_context'); if (x) { x.loseContext(); setTimeout(function () { x.restoreContext(); }, 400); } },
     state: state
   };
