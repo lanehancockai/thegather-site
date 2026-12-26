@@ -40,7 +40,7 @@ p, h1, h2 { margin: 0; font-weight: 700; }
   position: absolute;
   background:
     radial-gradient(ellipse 80% 80% at 57% 50%, rgba(0,0,0,0) 42%, rgba(0,0,0,.36) 100%),
-    url("assets/card.jpg") center / cover no-repeat,
+    url("assets/card.jpg?v=2") center / cover no-repeat,
     #1e2225;
 }
 .dust { position: absolute; pointer-events: none; display: none; }
@@ -126,7 +126,7 @@ p, h1, h2 { margin: 0; font-weight: 700; }
   .dust { left: 0; top: 0; width: 100%; height: calc(100% - 64px); }   /* a canvas needs a real size, or it grows */
   .card { background-image:
     radial-gradient(ellipse 90% 70% at 55% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.36) 100%),
-    url("assets/card-tall.jpg"); background-size: auto, cover; background-position: center; }
+    url("assets/card-tall.jpg?v=2"); background-size: auto, cover; background-position: center; }
   .poster > :not(.card):not(.dust):not(.foot) { position: relative; }
   .at { font-size: 11px; line-height: 1.5; }
   .corner-row { display: flex; justify-content: space-between; }
@@ -366,7 +366,7 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
   var canvas = document.querySelector('.dust');
   var ctx = canvas.getContext('2d');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var specks = [], raf = 0, last = 0, W = 0, H = 0, dpr = 1;
+  var specks = [], stars = [], raf = 0, last = 0, W = 0, H = 0, dpr = 1;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function make(fresh) {
@@ -389,10 +389,40 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var n = Math.round(W * H / 7000);
     specks = []; for (var i = 0; i < n; i++) specks.push(make(true));
+    /* very subtle stars (Lane 2026-12-26): fixed in place, slow twinkle */
+    var m = Math.round(W * H / 11000);
+    stars = [];
+    for (var j = 0; j < m; j++) stars.push({
+      x: rand(4, W - 4), y: rand(4, H - 4), r: rand(0.35, 0.8),
+      a: rand(0.18, 0.42), glint: Math.random() < 0.18,
+      tw: rand(0, Math.PI * 2), tws: rand(0.35, 1.0)
+    });
+  }
+  function drawStars(dt) {
+    for (var j = 0; j < stars.length; j++) {
+      var st = stars[j];
+      st.tw += st.tws * dt;
+      var lift = 0.5 + 0.5 * Math.sin(st.tw);
+      lift = lift * lift;                                   /* mostly dim, briefly brighter */
+      var al = st.a * (0.15 + 0.85 * lift);
+      ctx.globalAlpha = al;
+      ctx.fillStyle = '#f2f3f5';
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      if (st.glint && lift > 0.55) {                        /* a tiny four point glint at its brightest */
+        var L = st.r * 5 * lift;
+        ctx.globalAlpha = al * 0.5;
+        ctx.strokeStyle = '#f2f3f5'; ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(st.x - L, st.y); ctx.lineTo(st.x + L, st.y);
+        ctx.moveTo(st.x, st.y - L); ctx.lineTo(st.x, st.y + L);
+        ctx.stroke();
+      }
+    }
   }
   function frame(t) {
     var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
     ctx.clearRect(0, 0, W, H);
+    drawStars(dt);
     for (var i = 0; i < specks.length; i++) {
       var s = specks[i];
       s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.spin * dt; s.tw += s.tws * dt;
@@ -422,7 +452,10 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
     cancelAnimationFrame(raf); raf = 0; last = 0;
     var on = root.dataset.motion === 'on' && !reduce.matches && !document.hidden;
     if (on) { size(); raf = requestAnimationFrame(frame); }
-    else { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!document.hidden) { size(); drawStars(0); ctx.globalAlpha = 1; }
+    }
   }
   window.addEventListener('resize', function () { if (raf) size(); });
   document.addEventListener('visibilitychange', update);
