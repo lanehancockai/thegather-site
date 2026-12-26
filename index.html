@@ -199,7 +199,7 @@ html[data-motion="on"] .dust { display: block; }
   52%      { opacity: .44; }
 }
 /* church glitch: a plain flicker, like a screen losing signal for a moment, every 16 s (Lane 2026-12-26) */
-html[data-motion="on"] .church img { animation: church-flicker 16s steps(1) infinite; }
+html[data-motion="on"] .church img { animation: church-flicker 16s steps(1) -8s infinite; }   /* first flicker about 5.6 s in */
 @keyframes church-flicker {
   0%, 85%, 88.2%, 100% { opacity: 1; transform: none; }
   85.4% { opacity: .35; transform: translateX(calc(var(--u) * .8)); }
@@ -359,12 +359,24 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
       tw: rand(0, Math.PI * 2), tws: rand(0.2, 0.7)
     };
   }
+  /* Fit the canvas to the card. The dust and stars are made once and then keep
+     going in a continuous loop: scrolling on a phone (the address bar grows and
+     shrinks) or leaving and coming back only stretches them, never restarts them. */
   function size() {
     var b = canvas.getBoundingClientRect();
+    var nw = b.width, nh = b.height;
+    if (specks.length && Math.abs(nw - W) < 1 && Math.abs(nh - H) < 1) return;   /* nothing changed */
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = b.width; H = b.height;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.width = Math.round(nw * dpr); canvas.height = Math.round(nh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (specks.length && W && H) {
+      var sx = nw / W, sy = nh / H, i;
+      for (i = 0; i < specks.length; i++) { specks[i].x *= sx; specks[i].y *= sy; }
+      for (i = 0; i < stars.length; i++) { stars[i].x *= sx; stars[i].y *= sy; }
+      W = nw; H = nh;
+      return;
+    }
+    W = nw; H = nh;
     var n = Math.round(W * H / 7000);
     specks = []; for (var i = 0; i < n; i++) specks.push(make(true));
     /* very subtle stars (Lane 2026-12-26): fixed in place, slow twinkle */
@@ -435,7 +447,7 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
       if (!document.hidden) { size(); drawStars(0); ctx.globalAlpha = 1; }
     }
   }
-  window.addEventListener('resize', function () { if (raf) size(); });
+  window.addEventListener('resize', function () { if (raf) size(); });   /* size() keeps everything moving where it was */
   document.addEventListener('visibilitychange', update);
   if (reduce.addEventListener) reduce.addEventListener('change', update);
 
