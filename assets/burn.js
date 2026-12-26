@@ -16,6 +16,8 @@
    - Off for Reduce Motion and when WebGL2 is missing (the paper simply stays).
    - Test switches in the address: ?burn=fast (whole burn in 30 s, not saved),
      ?burn=reset (clear this device's saved burn).
+   - Reusable on other pages (see the burning-paper skill in Lane OS). Optional
+     settings on the canvas: data-seconds, data-key, data-paper (CSS selector).
 
    How it draws: the ragged burn pattern never changes, so it is worked out once
    (a coarse "how soon each point burns" map on the CPU, plus fine tearing noise
@@ -26,11 +28,11 @@
   var canvas = document.querySelector('.burn');
   if (!canvas) return;
   var root = document.documentElement;
-  var KEY = 'gather-burn';
+  var KEY = canvas.dataset.key || 'gather-burn';
   var params = new URLSearchParams(location.search);
   var mode = params.get('burn');
   var FAST = mode === 'fast';
-  var FULL = 300;                           /* seconds for the whole burn (5 minutes) */
+  var FULL = +canvas.dataset.seconds || 300;   /* seconds for the whole burn (5 minutes) */
   var TOTAL = FAST ? 30 : FULL;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -268,7 +270,7 @@
   }
   if (!setup()) return;
 
-  var paper = document.querySelector('.card'), VW = 0, VH = 0, OX = 0, OY = 0, PX = 1;   /* the paper, and where it sits on the canvas */
+  var paper = document.querySelector(canvas.dataset.paper || '.card'), VW = 0, VH = 0, OX = 0, OY = 0, PX = 1;   /* the paper, and where it sits on the canvas */
   var EW = 0, EH = 0, order = null;             /* burn order in px, every 3 px */
   function lohi() { var maxPx = H * range; return [-80, maxPx + 120]; }   /* packed range for the burn order */
 
