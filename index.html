@@ -45,7 +45,17 @@ p, h1, h2 { margin: 0; font-weight: 700; }
 }
 .dust { position: absolute; pointer-events: none; display: none; }
 .glow { text-shadow: 0 0 calc(var(--u) * 4) var(--glow); }
-.church { height: auto; opacity: .34; }   /* 25% in the PSD; white linework */
+.church { opacity: .34; }   /* 25% in the PSD; white linework */
+.church img { display: block; width: 100%; height: auto; }
+/* glitch layers: the same drawing in red and in blue, hidden until a glitch */
+.church::before, .church::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  -webkit-mask: url("assets/church.png") center / 100% 100% no-repeat;
+  mask: url("assets/church.png") center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+}
+.church::before { background: #ff3d57; }
+.church::after { background: #35d6ff; }
 
 /* ---------- computers and tablets: the poster, laid out like Photoshop ---------- */
 @media (min-width: 760px) {
@@ -197,8 +207,33 @@ html[data-motion="on"] .dust { display: block; }
   48%      { opacity: .38; }
   52%      { opacity: .44; }
 }
+html[data-motion="on"] .church img { animation: glitch-jump 6.8s steps(1) infinite; }
+html[data-motion="on"] .church::before { animation: glitch-red 6.8s steps(1) infinite; }
+html[data-motion="on"] .church::after { animation: glitch-blue 6.8s steps(1) infinite; }
+@keyframes glitch-jump {
+  0%, 71.5%, 74.5%, 100% { transform: none; }
+  72%   { transform: translateX(calc(var(--u) * .8)); }
+  72.6% { transform: translateX(calc(var(--u) * -.6)); }
+  73.4% { transform: translateX(calc(var(--u) * .4)); }
+  74%   { transform: none; }
+}
+@keyframes glitch-red {
+  0%, 71.5%, 74.5%, 100% { opacity: 0; transform: none; clip-path: none; }
+  72%   { opacity: 1; transform: translateX(calc(var(--u) * -3)); clip-path: inset(22% 0 70% 0); }
+  72.6% { opacity: 1; transform: translateX(calc(var(--u) * 2.5)); clip-path: inset(58% 0 34% 0); }
+  73.4% { opacity: .9; transform: translateX(calc(var(--u) * -2)); clip-path: inset(76% 0 15% 0); }
+  74%   { opacity: .7; transform: translateX(calc(var(--u) * 1.5)); clip-path: inset(40% 0 54% 0); }
+}
+@keyframes glitch-blue {
+  0%, 71.5%, 74.5%, 100% { opacity: 0; transform: none; clip-path: none; }
+  72%   { opacity: 1; transform: translateX(calc(var(--u) * 3)); clip-path: inset(26% 0 66% 0); }
+  72.6% { opacity: 1; transform: translateX(calc(var(--u) * -2.5)); clip-path: inset(64% 0 28% 0); }
+  73.4% { opacity: .9; transform: translateX(calc(var(--u) * 2)); clip-path: inset(12% 0 80% 0); }
+  74%   { opacity: .7; transform: translateX(calc(var(--u) * -1.5)); clip-path: inset(46% 0 47% 0); }
+}
 @media (prefers-reduced-motion: reduce) {
-  html[data-motion="on"] .glow, html[data-motion="on"] .church { animation: none; }
+  html[data-motion="on"] .glow, html[data-motion="on"] .church,
+  html[data-motion="on"] .church img, html[data-motion="on"] .church::before, html[data-motion="on"] .church::after { animation: none; }
   html[data-motion="on"] .dust { display: none; }
 }
 
@@ -236,7 +271,7 @@ html[data-preview] .switch {
     <span>SEEK TO EXPRESS THE FULLNESS OF CHRIST.</span>
   </p>
 
-  <img class="church" src="assets/church.png" alt="Line drawing of a church with a tall spire" width="440" height="619">
+  <div class="church"><img src="assets/church.png" alt="Line drawing of a church with a tall spire" width="440" height="619"></div>
 
   <form class="signup" id="signup" novalidate>
     <div class="field">
@@ -336,7 +371,7 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
   function rand(a, b) { return a + Math.random() * (b - a); }
   function make(fresh) {
     var k = Math.random();
-    var hair = k < 0.16, mote = !hair && k < 0.30;   /* hairs, soft motes, tiny specks */
+    var hair = false, mote = k < 0.16;   /* soft motes and tiny specks, no hairs (Lane 2026-12-26) */
     return {
       x: rand(0, W), y: fresh ? rand(0, H) : H + 10,
       r: hair ? rand(6, 16) : mote ? rand(1.8, 3.4) : rand(0.5, 1.5),
