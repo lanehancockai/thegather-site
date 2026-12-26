@@ -121,7 +121,7 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .texts { margin: calc(var(--u) * 9) calc(var(--u) * -30) 0; }
   .signup .textbtn { height: calc(var(--u) * 20); width: calc(var(--u) * 150); margin: 0 auto; font-size: var(--f); }
   .textline { font-size: var(--f); }
-  .fine { font-size: calc(var(--u) * 7.5); margin-top: calc(var(--u) * 7); }
+  .fine { font-size: calc(var(--u) * 5.8); margin-top: calc(var(--u) * 8); }
 
   .mono { line-height: 1.45; }
 
@@ -166,7 +166,7 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .signup .welcome { font-size: 16px; padding: 24px 0; margin: 0; text-align: center; }   /* no wider than the form, or phones scroll sideways */
   .signup .textbtn { height: 46px; font-size: 15px; }
   .textline { font-size: 14px; margin: 0; }
-  .fine { font-size: 10.5px; margin-top: 14px; }
+  .fine { font-size: 7.5px; margin-top: 14px; }
   .mono { font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
   .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 11px; }
   .foot a { padding: 14px; }
@@ -210,7 +210,7 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
 .signup.done .welcome { display: block; }
 .texts { text-align: center; }
 .signup .textbtn { display: none; align-items: center; justify-content: center; text-decoration: none; }
-.fine { line-height: 1.45; letter-spacing: .02em; color: rgba(230,230,228,.72); }
+.fine { line-height: 1.5; letter-spacing: .03em; color: rgba(230,230,228,.46); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* tiny and quiet on purpose (Lane 2026-12-26) */
 .fine a { color: inherit; }
 @media (max-width: 759px), (hover: none) and (pointer: coarse) {   /* phones and tablets get the button; computers get the number to text */
   .signup .textbtn { display: flex; }
@@ -318,7 +318,7 @@ html[data-preview] .switch {
     <div class="texts" hidden>   <!-- text sign-up, shown after the welcome (Lane 2026-12-26); settings in TEXTS below -->
       <a class="textbtn" href="#">GET TEXT UPDATES</a>
       <p class="textline mono"></p>
-      <p class="fine">BY TEXTING, YOU AGREE TO GET RECURRING AUTOMATED TEXTS FROM THE GATHER. MESSAGE FREQUENCY VARIES. MESSAGE AND DATA RATES MAY APPLY. REPLY STOP TO OPT OUT, HELP FOR HELP.<span class="legal" hidden> <a class="terms" target="_blank" rel="noopener">TERMS</a> &amp; <a class="privacy" target="_blank" rel="noopener">PRIVACY</a></span></p>
+      <p class="fine">BY TEXTING, YOU AGREE TO RECURRING AUTOMATED TEXTS FROM THE GATHER. MSG FREQUENCY VARIES. MSG &amp; DATA RATES MAY APPLY. REPLY STOP TO OPT OUT, HELP FOR HELP.<span class="legal" hidden> <a class="terms" target="_blank" rel="noopener">TERMS</a> &amp; <a class="privacy" target="_blank" rel="noopener">PRIVACY</a></span></p>
     </div>
   </form>
 
