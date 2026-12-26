@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en" data-motion="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gather</title>
+<meta name="description" content="The Gather. Expanding heaven. A space for God. Sign up to hear about the next gathering.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="The Gather">
+<meta property="og:description" content="A space for God. Sign up to hear about the next gathering.">
+<link rel="icon" type="image/png" href="assets/church.png">
+<style>
+/* The Gather sign-up page.
+   Built from "The Gather - working.psd" (736 x 920). Every position below is the
+   Photoshop position in that canvas, scaled by --u (one design pixel).
+   Text is about 1.5x the Photoshop size so it reads well on a screen. */
+:root {
+  --ink: #E6E6E4;                 /* text colour from the PSD */
+  --line: rgba(230, 230, 228, .62);/* form lines and button box, 60% in the PSD */
+  --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --mono: Menlo, "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
+  --glow: rgba(255, 255, 255, .45);/* Outer Glow: white, 45%, size 4 */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; color: var(--ink); }
+body {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  font-family: var(--sans);
+  font-weight: 700;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+p, h1, h2 { margin: 0; font-weight: 700; }
+
+/* ---------- the card ---------- */
+.poster { position: relative; }
+.card {
+  position: absolute;
+  background:
+    radial-gradient(ellipse 80% 80% at 57% 50%, rgba(0,0,0,0) 42%, rgba(0,0,0,.36) 100%),
+    url("assets/card.jpg") center / cover no-repeat,
+    #1e2225;
+}
+.dust { position: absolute; pointer-events: none; display: none; }
+.glow { text-shadow: 0 0 calc(var(--u) * 4) var(--glow); }
+.church { height: auto; opacity: .34; }   /* 25% in the PSD; white linework */
+
+/* ---------- computers and tablets: the poster, laid out like Photoshop ---------- */
+@media (min-width: 760px) {
+  .poster {
+    --w: max(680px, min(100vw, calc(100svh * 736 / 920)));
+    --u: calc(var(--w) / 736);
+    --b: 1.55;                    /* text size boost */
+    width: var(--w);
+    aspect-ratio: 736 / 920;
+  }
+  .card, .dust { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * 737); }
+  .at {
+    position: absolute;
+    --f: calc(var(--fs) * var(--u) * var(--b));
+    font-size: var(--f);
+    line-height: 1.2;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u) - .25 * var(--f));
+    white-space: nowrap;
+  }
+  .right { left: auto; right: calc((736 - var(--rx)) * var(--u)); }
+  .center { transform: translateX(-50%); }
+  .lines span { display: block; }
+  .lines .gap { height: calc(var(--f) * 1.2 * var(--gap, 1)); }
+
+  .church {
+    position: absolute;
+    left: calc(var(--u) * 383); top: calc(var(--u) * 434.5); width: calc(var(--u) * 220);
+  }
+
+  .signup {
+    position: absolute;
+    left: calc(var(--u) * 177); top: calc(var(--u) * 549 - var(--u) * 3);
+    width: calc(var(--u) * 181);
+    --f: calc(10px * var(--w) / 736 * 1.55);
+  }
+  .signup label { display: block; font-size: var(--f); line-height: 1.2; padding-left: calc(var(--u) * 3); }
+  .signup input {
+    width: 100%; height: calc(var(--u) * 24);
+    margin: 0 0 calc(var(--u) * 16);
+    font-size: calc(var(--f) * .82);
+  }
+  .signup button { height: calc(var(--u) * 37); margin-top: calc(var(--u) * 6); font-size: var(--f); }
+  .welcome { font-size: calc(var(--f) * 1.05); padding-top: calc(var(--u) * 40); }
+
+  .mono { font-family: var(--mono); }
+}
+
+/* ---------- phones: same pieces, stacked ---------- */
+@media (max-width: 759px) {
+  body { place-items: start stretch; }
+  .poster {
+    --u: 1px;
+    margin: 14px;
+    min-height: calc(100svh - 28px);
+    padding: 26px 22px 40px;
+    display: flex; flex-direction: column;
+  }
+  .card, .dust { inset: 0; }
+  .card { background-image:
+    radial-gradient(ellipse 90% 70% at 55% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.36) 100%),
+    url("assets/card-tall.jpg"); background-size: auto, cover; background-position: center; }
+  .poster > :not(.card):not(.dust) { position: relative; }
+  .at { font-size: 11px; line-height: 1.5; }
+  .corner-row { display: flex; justify-content: space-between; }
+  .title { font-size: 18px; text-align: center; margin: 72px 0 40px; }
+  .expanding { margin-bottom: 6px; }
+  .lines span { display: block; }
+  .lines .gap { height: 8px; }
+  .church { display: block; width: min(62%, 260px); margin: 34px auto 30px; }
+  .signup { --f: 14px; }
+  .signup label { display: block; font-size: 14px; }
+  .signup input { width: 100%; height: 34px; margin-bottom: 20px; font-size: 16px; }
+  .signup button { height: 46px; font-size: 15px; margin-top: 4px; }
+  .welcome { font-size: 16px; padding: 24px 0; text-align: center; }
+  .mono { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
+}
+
+/* ---------- form pieces ---------- */
+.signup input {
+  display: block;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: .02em;
+  padding: 0 3px;
+  outline: none;
+}
+.signup input:focus { border-bottom-color: var(--ink); }
+.signup button {
+  display: block; width: 100%;
+  background: transparent;
+  border: 1.5px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 0 calc(var(--u) * 4) var(--glow);
+  transition: background .25s, border-color .25s;
+}
+.signup button:hover, .signup button:focus-visible { background: rgba(230,230,228,.07); border-color: var(--ink); outline: none; }
+.signup button:disabled { opacity: .6; cursor: default; }
+.trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.welcome { display: none; text-align: center; white-space: nowrap; margin: 0 -25%; }
+.signup.done .field, .signup.done button { display: none; }
+.signup.done .welcome { display: block; }
+.mono { text-shadow: none; }
+
+/* ---------- gentle motion (only when turned on) ---------- */
+html[data-motion="on"] .glow { animation: breathe 7.5s ease-in-out infinite; }
+html[data-motion="on"] .church { animation: churchglow 9s ease-in-out infinite; }
+html[data-motion="on"] .dust { display: block; }
+@keyframes breathe {
+  0%, 100% { text-shadow: 0 0 calc(var(--u) * 4) rgba(255,255,255,.42); }
+  38%      { text-shadow: 0 0 calc(var(--u) * 5) rgba(255,255,255,.62); }
+  41%      { text-shadow: 0 0 calc(var(--u) * 4) rgba(255,255,255,.48); }
+  44%      { text-shadow: 0 0 calc(var(--u) * 5) rgba(255,255,255,.60); }
+  70%      { text-shadow: 0 0 calc(var(--u) * 4.5) rgba(255,255,255,.50); }
+}
+@keyframes churchglow {
+  0%, 100% { opacity: .34; }
+  45%      { opacity: .46; }
+  48%      { opacity: .38; }
+  52%      { opacity: .44; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="on"] .glow, html[data-motion="on"] .church { animation: none; }
+  html[data-motion="on"] .dust { display: none; }
+}
+
+/* ---------- preview-only switch ---------- */
+.switch { display: none; }
+html[data-preview] .switch {
+  display: flex; position: fixed; z-index: 10; left: 50%; bottom: 14px; transform: translateX(-50%);
+  border: 1px solid rgba(230,230,228,.4); background: rgba(0,0,0,.75); backdrop-filter: blur(6px);
+  font: 700 11px/1 var(--sans); letter-spacing: .06em;
+}
+.switch button { background: none; border: 0; color: rgba(230,230,228,.55); font: inherit; padding: 10px 14px; cursor: pointer; }
+.switch button[aria-pressed="true"] { color: #000; background: var(--ink); }
+</style>
+</head>
+<body>
+<main class="poster">
+  <div class="card" aria-hidden="true"></div>
+  <canvas class="dust" aria-hidden="true"></canvas>
+
+  <div class="corner-row">
+    <p class="at glow" style="--x:104; --y:108; --fs:7">BECOMING</p>
+    <p class="at glow right" style="--x:603; --rx:626; --y:108; --fs:7">MORE.</p>
+  </div>
+
+  <h1 class="at glow center title" style="--x:367; --y:222; --fs:10">THE GATHER</h1>
+
+  <h2 class="at glow expanding" style="--x:180; --y:256; --fs:7">EXPANDING HEAVEN</h2>
+  <p class="at glow lines" style="--x:304; --y:256; --fs:7; --gap:2">
+    <span>A SPACE FOR GOD.</span>
+    <span class="gap" aria-hidden="true"></span>
+    <span>DESIRE TO BECOME MORE LIKE JESUS.</span>
+    <span>LIVE AS FAMILY.</span>
+    <span>REFLECT THROUGH WORSHIP &amp; ART.</span>
+    <span>SHAPE CULTURE.</span>
+    <span>SEEK TO EXPRESS THE FULLNESS OF CHRIST.</span>
+  </p>
+
+  <img class="church" src="assets/church.png" alt="Line drawing of a church with a tall spire" width="440" height="619">
+
+  <form class="signup" id="signup" novalidate>
+    <div class="field">
+      <label class="glow" for="name">NAME</label>
+      <input id="name" name="name" type="text" autocomplete="name" required maxlength="80">
+    </div>
+    <div class="field">
+      <label class="glow" for="email">EMAIL ADDRESS</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120">
+    </div>
+    <div class="trap" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <button type="submit">SIGN UP</button>
+    <p class="welcome glow" role="status" aria-live="polite">WELCOME TO THE FAMILY.</p>
+  </form>
+
+  <p class="at lines mono" style="--x:179; --y:716; --fs:9.5; --b:1.4">
+    <span>BE PART OF THE STORY</span>
+    <span class="gap" aria-hidden="true"></span>
+    <span>GET UPDATES</span>
+    <span>DISCOVER WAYS TO GET INVOLVED</span>
+    <span>FOLLOW THE JOURNEY</span>
+  </p>
+</main>
+
+<div class="switch" role="group" aria-label="Preview motion">
+  <button type="button" data-set="off" aria-pressed="false">STILL</button>
+  <button type="button" data-set="on" aria-pressed="false">GENTLE MOTION</button>
+</div>
+
+<script>
+/* ---------- where sign-ups go ----------
+   A Google Form in admin@thegather.us, linked to the "The Gather | Sign-ups" sheet.
+   Fill these in once the form exists. While they are empty, the page only shows the
+   welcome message and sends nothing. */
+var SIGNUP = {
+  action: "",            /* https://docs.google.com/forms/d/e/<form id>/formResponse */
+  nameField: "",         /* entry.<number> for Name */
+  emailField: ""         /* entry.<number> for Email */
+};
+
+(function () {
+  var form = document.getElementById('signup');
+  var button = form.querySelector('button[type="submit"]');
+  var welcome = form.querySelector('.welcome');
+
+  function done() {
+    form.classList.add('done');
+    welcome.setAttribute('tabindex', '-1');
+    welcome.focus({ preventScroll: true });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (form.website.value) { done(); return; }            /* spam trap filled: a bot */
+    var name = form.name.value.trim();
+    var email = form.email.value.trim();
+    form.name.value = name; form.email.value = email;
+    if (!name) { form.name.focus(); form.name.reportValidity(); return; }
+    if (!email || !form.email.checkValidity()) { form.email.focus(); form.email.reportValidity(); return; }
+
+    button.disabled = true;
+    button.textContent = 'SENDING';
+    if (!SIGNUP.action) { setTimeout(done, 400); return; }
+
+    var body = new URLSearchParams();
+    body.append(SIGNUP.nameField, name);
+    body.append(SIGNUP.emailField, email);
+    fetch(SIGNUP.action, { method: 'POST', mode: 'no-cors', body: body })
+      .then(done)
+      .catch(function () {
+        button.disabled = false;
+        button.textContent = 'TRY AGAIN';
+      });
+  });
+})();
+
+/* ---------- gentle motion: slowly drifting dust ---------- */
+(function () {
+  var root = document.documentElement;
+  var canvas = document.querySelector('.dust');
+  var ctx = canvas.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var specks = [], raf = 0, last = 0, W = 0, H = 0, dpr = 1;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function make(fresh) {
+    var k = Math.random();
+    var hair = k < 0.16, mote = !hair && k < 0.30;   /* hairs, soft motes, tiny specks */
+    return {
+      x: rand(0, W), y: fresh ? rand(0, H) : H + 10,
+      r: hair ? rand(6, 16) : mote ? rand(1.8, 3.4) : rand(0.5, 1.5),
+      hair: hair, mote: mote, bend: rand(-1.2, 1.2), rot: rand(0, Math.PI * 2), spin: rand(-0.05, 0.05),
+      vx: rand(-3, 3), vy: rand(-6, -2),
+      a: hair ? rand(0.10, 0.28) : mote ? rand(0.06, 0.14) : rand(0.12, 0.5),
+      tw: rand(0, Math.PI * 2), tws: rand(0.2, 0.7)
+    };
+  }
+  function size() {
+    var b = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = b.width; H = b.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(W * H / 7000);
+    specks = []; for (var i = 0; i < n; i++) specks.push(make(true));
+  }
+  function frame(t) {
+    var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < specks.length; i++) {
+      var s = specks[i];
+      s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.spin * dt; s.tw += s.tws * dt;
+      s.x += Math.sin(t / 3000 + i) * 0.04;
+      if (s.y < -15 || s.x < -15 || s.x > W + 15) { specks[i] = make(false); continue; }
+      var alpha = s.a * (0.65 + 0.35 * Math.sin(s.tw));
+      ctx.globalAlpha = alpha;
+      if (s.hair) {
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+        ctx.strokeStyle = '#e6e6e4'; ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.moveTo(-s.r, 0); ctx.quadraticCurveTo(0, s.r * s.bend, s.r, 0); ctx.stroke();
+        ctx.restore();
+      } else if (s.mote) {
+        var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+        g.addColorStop(0, 'rgba(230,230,228,1)'); g.addColorStop(1, 'rgba(230,230,228,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#e6e6e4';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(frame);
+  }
+  function update() {
+    cancelAnimationFrame(raf); raf = 0; last = 0;
+    var on = root.dataset.motion === 'on' && !reduce.matches && !document.hidden;
+    if (on) { size(); raf = requestAnimationFrame(frame); }
+    else { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  }
+  window.addEventListener('resize', function () { if (raf) size(); });
+  document.addEventListener('visibilitychange', update);
+  if (reduce.addEventListener) reduce.addEventListener('change', update);
+
+  /* preview switch (only shows on the preview copy) */
+  var buttons = document.querySelectorAll('.switch button');
+  function setMotion(v) {
+    root.dataset.motion = v;
+    for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(buttons[i].dataset.set === v));
+    update();
+  }
+  for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener('click', function () { setMotion(this.dataset.set); });
+  setMotion(root.dataset.motion);
+  window.gatherSetMotion = setMotion;
+})();
+</script>
+</body>
+</html>
