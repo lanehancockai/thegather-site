@@ -79,7 +79,8 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
     width: var(--w);
     aspect-ratio: 736 / 920;
   }
-  .card, .dust, .burn { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * 737); }
+  .burn { left: 0; top: 0; width: 100%; height: 100%; }   /* bigger than the paper, so flames can rise past its edges */
+  .card, .dust { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * 737); }
   .at {
     position: absolute;
     --f: calc(var(--fs) * var(--u) * var(--b));
@@ -139,7 +140,8 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
     display: flex; flex-direction: column;
   }
   .card { inset: 0 0 64px 0; }
-  .dust, .burn { left: 0; top: 0; width: 100%; height: calc(100% - 64px); }   /* a canvas needs a real size, or it grows */
+  .burn { left: -14px; top: -14px; width: calc(100% + 28px); height: calc(100% - 50px); }   /* out to the screen edges, for the flames */
+  .dust { left: 0; top: 0; width: 100%; height: calc(100% - 64px); }   /* a canvas needs a real size, or it grows */
   .card { background-image:
     radial-gradient(ellipse 90% 70% at 55% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.36) 100%),
     url("assets/card-tall.jpg?v=2"); background-size: auto, cover; background-position: center; }
@@ -496,6 +498,6 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
   window.gatherSetMotion = setMotion;
 })();
 </script>
-<script src="assets/burn.js?v=3" defer></script>
+<script src="assets/burn.js?v=4" defer></script>
 </body>
 </html>
