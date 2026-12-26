@@ -117,6 +117,11 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   }
   .signup button { height: calc(var(--u) * 20); margin-top: calc(var(--u) * 4); font-size: var(--f); }
   .welcome { font-size: calc(var(--f) * 1.15); padding-top: calc(var(--u) * 24); }
+  .signup.texting .welcome { padding-top: calc(var(--u) * 6); }
+  .texts { margin: calc(var(--u) * 9) calc(var(--u) * -30) 0; }
+  .signup .textbtn { height: calc(var(--u) * 20); width: calc(var(--u) * 150); margin: 0 auto; font-size: var(--f); }
+  .textline { font-size: var(--f); }
+  .fine { font-size: calc(var(--u) * 7.5); margin-top: calc(var(--u) * 7); }
 
   .mono { line-height: 1.45; }
 
@@ -158,7 +163,10 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .signup label { display: block; font-size: 14px; }
   .signup input { width: 100%; height: 42px; margin: 6px 0 16px; padding: 0 10px; font-size: 16px; }
   .signup button { height: 46px; font-size: 15px; margin-top: 4px; }
-  .welcome { font-size: 16px; padding: 24px 0; text-align: center; }
+  .signup .welcome { font-size: 16px; padding: 24px 0; margin: 0; text-align: center; }   /* no wider than the form, or phones scroll sideways */
+  .signup .textbtn { height: 46px; font-size: 15px; }
+  .textline { font-size: 14px; margin: 0; }
+  .fine { font-size: 10.5px; margin-top: 14px; }
   .mono { font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
   .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 11px; }
   .foot a { padding: 14px; }
@@ -180,7 +188,7 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   transition: border-color .25s, background .25s;
 }
 .signup input:focus { border-color: var(--ink); background: rgba(230,230,228,.05); }
-.signup button {                       /* white, round SUBMIT button (Lane 2026-12-26) */
+.signup button, .signup .textbtn {     /* white, round SUBMIT button (Lane 2026-12-26) */
   display: block; width: 100%;
   background: #ECECEA url("assets/ink.png?v=2") 0 0 / calc(var(--u) * 128) calc(var(--u) * 128) repeat;
   background-blend-mode: soft-light;
@@ -194,12 +202,20 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   box-shadow: 0 0 calc(var(--u) * 6) rgba(255,255,255,.22);
   transition: background-color .25s, box-shadow .25s;
 }
-.signup button:hover, .signup button:focus-visible { background-color: #D6D6D4; box-shadow: 0 0 calc(var(--u) * 8) rgba(255,255,255,.3); outline: none; }
+.signup button:hover, .signup button:focus-visible, .signup .textbtn:hover, .signup .textbtn:focus-visible { background-color: #D6D6D4; box-shadow: 0 0 calc(var(--u) * 8) rgba(255,255,255,.3); outline: none; }
 .signup button:disabled { opacity: .6; cursor: default; }
 .trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .welcome { display: none; text-align: center; white-space: nowrap; margin: 0 -25%; }
 .signup.done .field, .signup.done button { display: none; }
 .signup.done .welcome { display: block; }
+.texts { text-align: center; }
+.signup .textbtn { display: none; align-items: center; justify-content: center; text-decoration: none; }
+.fine { line-height: 1.45; letter-spacing: .02em; color: rgba(230,230,228,.72); }
+.fine a { color: inherit; }
+@media (max-width: 759px), (hover: none) and (pointer: coarse) {   /* phones and tablets get the button; computers get the number to text */
+  .signup .textbtn { display: flex; }
+  .signup .textline { display: none; }
+}
 .mono { letter-spacing: .04em; }
 
 /* ---------- footer: brand, contact, Instagram ---------- */
@@ -299,6 +315,11 @@ html[data-preview] .switch {
     </div>
     <button type="submit">SUBMIT</button>
     <p class="welcome glow" role="status" aria-live="polite">WELCOME TO THE FAMILY.</p>
+    <div class="texts" hidden>   <!-- text sign-up, shown after the welcome (Lane 2026-12-26); settings in TEXTS below -->
+      <a class="textbtn" href="#">GET TEXT UPDATES</a>
+      <p class="textline mono"></p>
+      <p class="fine">BY TEXTING, YOU AGREE TO GET RECURRING AUTOMATED TEXTS FROM THE GATHER. MESSAGE FREQUENCY VARIES. MESSAGE AND DATA RATES MAY APPLY. REPLY STOP TO OPT OUT, HELP FOR HELP.<span class="legal" hidden> <a class="terms" target="_blank" rel="noopener">TERMS</a> &amp; <a class="privacy" target="_blank" rel="noopener">PRIVACY</a></span></p>
+    </div>
   </form>
 
   <p class="at lines mono" style="--x:177; --y:617; --fs:6; --b:1.25">
@@ -333,6 +354,19 @@ var SIGNUP = {
   emailField: "entry.736491106"    /* Email */
 };
 
+/* ---------- text sign-up, shown under the welcome message ----------
+   On phones the button opens a text to the number with the keyword already typed; the person taps send.
+   Keep on: false until the number is approved, the keyword answers, and the terms and privacy links are filled in.
+   Try it any time, without sending a sign-up: https://thegather.us/?preview=text */
+var TEXTS = {
+  on: false,
+  number: "+18335089949",
+  shown: "(833) 508-9949",
+  keyword: "GATHER",
+  terms: "",
+  privacy: ""
+};
+
 document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].join('@');
 
 (function () {
@@ -340,8 +374,24 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
   var button = form.querySelector('button[type="submit"]');
   var welcome = form.querySelector('.welcome');
 
+  var preview = /[?&]preview=text\b/.test(location.search);
+
+  function offerTexts() {
+    var box = form.querySelector('.texts');
+    box.querySelector('.textbtn').href = 'sms:' + TEXTS.number + '?&body=' + encodeURIComponent(TEXTS.keyword);   /* this form works on iPhone and Android */
+    box.querySelector('.textline').textContent = 'TEXT ' + TEXTS.keyword + ' TO ' + TEXTS.shown;
+    if (TEXTS.terms && TEXTS.privacy) {
+      box.querySelector('.terms').href = TEXTS.terms;
+      box.querySelector('.privacy').href = TEXTS.privacy;
+      box.querySelector('.legal').hidden = false;
+    }
+    box.hidden = false;
+    form.classList.add('texting');
+  }
+
   function done() {
     form.classList.add('done');
+    if (TEXTS.on || preview) offerTexts();
     welcome.setAttribute('tabindex', '-1');
     welcome.focus({ preventScroll: true });
   }
@@ -369,6 +419,7 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
         button.textContent = 'TRY AGAIN';
       });
   });
+  if (preview) done();                                     /* shows the welcome screen only; nothing is sent */
 })();
 
 /* ---------- gentle motion: slowly drifting dust ---------- */
