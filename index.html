@@ -52,12 +52,14 @@ p, h1, h2 { margin: 0; font-weight: 500; }
   border-image: url("assets/card-edge.png?v=1") 60 stretch;
 }
 .dust { position: absolute; pointer-events: none; display: none; }
+.burn { position: absolute; pointer-events: none; }   /* the 7-minute burn (assets/burn.js) */
+html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .dust { display: none; }   /* fully burned: plain black */
 .glow { --soft: calc(var(--u) * .2); filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4) var(--glow)); }   /* edges softened a touch, like ink on paper */
 /* words printed into the paper: letters filled with a grainy ink texture, and the
    card's mottling shows faintly through them (Lane 2026-12-26) */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .mono { filter: blur(calc(var(--u) * .2)); }
-  .glow, .mono {
+  .glow, .mono, .under {
     background: url("assets/ink.png?v=2") 0 0 / calc(var(--u) * 128) calc(var(--u) * 128) repeat;
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent; color: transparent;
@@ -76,7 +78,7 @@ p, h1, h2 { margin: 0; font-weight: 500; }
     width: var(--w);
     aspect-ratio: 736 / 920;
   }
-  .card, .dust { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * 737); }
+  .card, .dust, .burn { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * 737); }
   .at {
     position: absolute;
     --f: calc(var(--fs) * var(--u) * var(--b));
@@ -90,6 +92,7 @@ p, h1, h2 { margin: 0; font-weight: 500; }
   .center { transform: translateX(-50%); }
   .lines span { display: block; }
   .lines .gap { height: calc(var(--f) * 1.2 * var(--gap, 1)); }
+  .space .under { position: absolute; left: 0; top: calc(100% + var(--u) * 15); }
 
   .church {
     position: absolute;
@@ -135,16 +138,16 @@ p, h1, h2 { margin: 0; font-weight: 500; }
     display: flex; flex-direction: column;
   }
   .card { inset: 0 0 64px 0; }
-  .dust { left: 0; top: 0; width: 100%; height: calc(100% - 64px); }   /* a canvas needs a real size, or it grows */
+  .dust, .burn { left: 0; top: 0; width: 100%; height: calc(100% - 64px); }   /* a canvas needs a real size, or it grows */
   .card { background-image:
     radial-gradient(ellipse 90% 70% at 55% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.36) 100%),
     url("assets/card-tall.jpg?v=2"); background-size: auto, cover; background-position: center; }
-  .poster > :not(.card):not(.dust):not(.foot) { position: relative; }
+  .poster > :not(.card):not(.dust):not(.burn):not(.foot) { position: relative; }
   .at { font-size: 11px; line-height: 1.5; }
   .corner-row { display: flex; justify-content: space-between; }
   .title { font-size: 18px; text-align: center; margin: 72px 0 40px; }
   .expanding { margin-bottom: 6px; }
-  .space { margin-bottom: 8px; }
+  .space .under { margin-top: 8px; background: none; mix-blend-mode: normal; }   /* in the flow here, so the parent's ink already covers it */
   .lines span { display: block; }
   .lines .gap { height: 8px; }
   .church { display: block; width: min(62%, 260px); margin: 34px auto 30px; }
@@ -254,6 +257,7 @@ html[data-preview] .switch {
 <main class="poster">
   <div class="card" aria-hidden="true"></div>
   <canvas class="dust" aria-hidden="true"></canvas>
+  <canvas class="burn" aria-hidden="true"></canvas>
 
   <div class="corner-row">
     <p class="at glow" style="--x:104; --y:108; --fs:7">BECOMING</p>
@@ -263,14 +267,16 @@ html[data-preview] .switch {
   <h1 class="at glow center title" style="--x:367; --y:222; --fs:8.5">THE GATHER</h1>
 
   <h2 class="at glow expanding" style="--x:104; --y:274; --fs:7">EXPANDING HEAVEN</h2>
-  <p class="at glow center space" style="--x:367; --y:246; --fs:7">A SPACE FOR GOD.</p>
-  <p class="at glow lines" style="--x:304; --y:274; --fs:7">
-    <span>DESIRE TO BECOME MORE LIKE JESUS.</span>
-    <span>LIVE AS FAMILY.</span>
-    <span>REFLECT THROUGH WORSHIP &amp; ART.</span>
-    <span>SHAPE CULTURE.</span>
-    <span>SEEK TO EXPRESS THE FULLNESS OF CHRIST.</span>
-  </p>
+  <div class="at glow center space" style="--x:367; --y:246; --fs:7">
+    <p>A SPACE FOR GOD.</p>
+    <p class="lines under">   <!-- starts exactly at the left edge of A SPACE FOR GOD. (Lane 2026-12-26) -->
+      <span>DESIRE TO BECOME MORE LIKE JESUS.</span>
+      <span>LIVE AS FAMILY.</span>
+      <span>REFLECT THROUGH WORSHIP &amp; ART.</span>
+      <span>SHAPE CULTURE.</span>
+      <span>SEEK TO EXPRESS THE FULLNESS OF CHRIST.</span>
+    </p>
+  </div>
 
   <div class="church"><img src="assets/church.png" alt="Line drawing of a church with a tall spire" width="440" height="619"></div>
 
@@ -463,6 +469,7 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
   }
   function update() {
     cancelAnimationFrame(raf); raf = 0; last = 0;
+    if (root.dataset.burnt) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }   /* paper burned away */
     var on = root.dataset.motion === 'on' && !reduce.matches && !document.hidden;
     if (on) { size(); raf = requestAnimationFrame(frame); }
     else {
@@ -472,6 +479,7 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
   }
   window.addEventListener('resize', function () { if (raf) size(); });   /* size() keeps everything moving where it was */
   document.addEventListener('visibilitychange', update);
+  document.addEventListener('gather:burnt', update);
   if (reduce.addEventListener) reduce.addEventListener('change', update);
 
   /* preview switch (only shows on the preview copy) */
@@ -486,5 +494,6 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
   window.gatherSetMotion = setMotion;
 })();
 </script>
+<script src="assets/burn.js?v=1" defer></script>
 </body>
 </html>
