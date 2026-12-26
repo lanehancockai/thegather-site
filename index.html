@@ -279,12 +279,12 @@ html[data-preview] .switch {
 <script>
 /* ---------- where sign-ups go ----------
    A Google Form in admin@thegather.us, linked to the "The Gather | Sign-ups" sheet.
-   Fill these in once the form exists. While they are empty, the page only shows the
-   welcome message and sends nothing. */
+   Form: "The Gather | Sign-ups" (made 2026-12-26). If action is ever emptied, the page
+   only shows the welcome message and sends nothing. */
 var SIGNUP = {
-  action: "",            /* https://docs.google.com/forms/d/e/<form id>/formResponse */
-  nameField: "",         /* entry.<number> for Name */
-  emailField: ""         /* entry.<number> for Email */
+  action: "https://docs.google.com/forms/d/e/1FAIpQLSd1B_HibcALw3MTLJBfurC9iyKtSAFoT6YSnCDHCzVgqWzNBw/formResponse",
+  nameField: "entry.1808437122",   /* Name */
+  emailField: "entry.736491106"    /* Email */
 };
 
 document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].join('@');
