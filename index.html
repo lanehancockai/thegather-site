@@ -393,8 +393,8 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
     var m = Math.round(W * H / 11000);
     stars = [];
     for (var j = 0; j < m; j++) stars.push({
-      x: rand(4, W - 4), y: rand(4, H - 4), r: rand(0.35, 0.8),
-      a: rand(0.18, 0.42), glint: Math.random() < 0.18,
+      x: rand(4, W - 4), y: rand(4, H - 4), r: rand(0.45, 0.95),
+      a: rand(0.35, 0.7), glint: Math.random() < 0.22,
       tw: rand(0, Math.PI * 2), tws: rand(0.35, 1.0)
     });
   }
@@ -404,13 +404,13 @@ document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].
       st.tw += st.tws * dt;
       var lift = 0.5 + 0.5 * Math.sin(st.tw);
       lift = lift * lift;                                   /* mostly dim, briefly brighter */
-      var al = st.a * (0.15 + 0.85 * lift);
+      var al = st.a * (0.3 + 0.7 * lift);
       ctx.globalAlpha = al;
       ctx.fillStyle = '#f2f3f5';
       ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
       if (st.glint && lift > 0.55) {                        /* a tiny four point glint at its brightest */
         var L = st.r * 5 * lift;
-        ctx.globalAlpha = al * 0.5;
+        ctx.globalAlpha = al * 0.6;
         ctx.strokeStyle = '#f2f3f5'; ctx.lineWidth = 0.5;
         ctx.beginPath();
         ctx.moveTo(st.x - L, st.y); ctx.lineTo(st.x + L, st.y);
