@@ -119,9 +119,9 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .welcome { font-size: calc(var(--f) * 1.15); padding-top: calc(var(--u) * 24); }
   .signup.texting .welcome { padding-top: calc(var(--u) * 6); }
   .texts { margin: calc(var(--u) * 9) calc(var(--u) * -30) 0; }
-  .signup .textbtn { height: calc(var(--u) * 20); width: calc(var(--u) * 150); margin: 0 auto; font-size: var(--f); }
+  .signup .texts .textbtn { height: calc(var(--u) * 17); width: calc(var(--u) * 122); margin: 0 auto; font-size: calc(var(--u) * 7.2); }
   .textline { font-size: var(--f); }
-  .fine { font-size: calc(var(--u) * 5.8); margin-top: calc(var(--u) * 8); }
+  .fine { font-size: calc(var(--u) * 5); margin-top: calc(var(--u) * 8); }
 
   .mono { line-height: 1.45; }
 
@@ -164,9 +164,9 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .signup input { width: 100%; height: 42px; margin: 6px 0 16px; padding: 0 10px; font-size: 16px; }
   .signup button { height: 46px; font-size: 15px; margin-top: 4px; }
   .signup .welcome { font-size: 16px; padding: 24px 0; margin: 0; text-align: center; }   /* no wider than the form, or phones scroll sideways */
-  .signup .textbtn { height: 46px; font-size: 15px; }
+  .signup .texts .textbtn { width: 196px; height: 34px; margin: 0 auto; font-size: 11px; }
   .textline { font-size: 14px; margin: 0; }
-  .fine { font-size: 7.5px; margin-top: 14px; }
+  .fine { font-size: 6px; margin-top: 12px; }
   .mono { font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
   .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 11px; }
   .foot a { padding: 14px; }
@@ -316,7 +316,7 @@ html[data-preview] .switch {
     <button type="submit">SUBMIT</button>
     <p class="welcome glow" role="status" aria-live="polite">WELCOME TO THE FAMILY.</p>
     <div class="texts" hidden>   <!-- text sign-up, shown after the welcome (Lane 2026-12-26); settings in TEXTS below -->
-      <a class="textbtn" href="#">GET TEXT UPDATES</a>
+      <a class="textbtn" href="#">RECEIVE TEXT UPDATES</a>
       <p class="textline mono"></p>
       <p class="fine">BY TEXTING, YOU AGREE TO RECURRING AUTOMATED TEXTS FROM THE GATHER. MSG FREQUENCY VARIES. MSG &amp; DATA RATES MAY APPLY. REPLY STOP TO OPT OUT, HELP FOR HELP.<span class="legal" hidden> <a class="terms" target="_blank" rel="noopener">TERMS</a> &amp; <a class="privacy" target="_blank" rel="noopener">PRIVACY</a></span></p>
     </div>
