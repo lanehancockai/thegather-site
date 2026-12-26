@@ -1,7 +1,7 @@
 /* The Gather: the black paper slowly burns away (Lane, 2026-12-26).
 
-   - Starts very faintly at two random spots (one in the top half, one in the
-     bottom half) and burns the whole card away in 7 minutes of time on the page.
+   - Starts very faintly at two random spots: one right in a corner of the
+     paper, the other somewhere in the opposite half and burns the whole card away in 7 minutes of time on the page.
    - Burned areas are painted pure black (the page colour), so they read as
      holes; the words, church, form, and footer sit above this layer and stay.
    - Edge, from the hole outward: a thin flickering orange ember line, a dark
@@ -34,17 +34,15 @@
 
   /* ---------- saved state: two spots, their speeds, a noise seed, seconds burned ---------- */
   function fresh() {
-    var r = Math.random, a, b, tries = 0;
-    do {
-      a = [0.12 + r() * 0.76, 0.08 + r() * 0.37];   /* top half */
-      b = [0.12 + r() * 0.76, 0.55 + r() * 0.37];   /* bottom half */
-      tries++;
-    } while (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.4 && tries < 20);
-    return { v: 1, s: [a, b], k: [0.88 + r() * 0.24, 0.88 + r() * 0.24], lag: r() * 0.006,
+    var r = Math.random, top = r() < 0.5, left = r() < 0.5;
+    /* one spot starts right in a corner of the paper (Lane), the other somewhere in the opposite half */
+    var a = [left ? 0.015 + r() * 0.03 : 0.955 + r() * 0.03, top ? 0.01 + r() * 0.025 : 0.965 + r() * 0.025];
+    var b = [0.15 + r() * 0.7, top ? 0.55 + r() * 0.35 : 0.1 + r() * 0.35];
+    return { v: 2, s: [a, b], k: [0.88 + r() * 0.24, 0.88 + r() * 0.24], lag: r() * 0.006,
              seed: Math.floor(r() * 1e9), t: 0 };
   }
   var state = null;
-  if (!FAST) state = store(function (ls) { var x = JSON.parse(ls.getItem(KEY) || 'null'); return x && x.v === 1 && x.s ? x : null; });
+  if (!FAST) state = store(function (ls) { var x = JSON.parse(ls.getItem(KEY) || 'null'); return x && x.v === 2 && x.s ? x : null; });
   if (!state) state = fresh();
   function save() { if (!FAST) store(function (ls) { ls.setItem(KEY, JSON.stringify(state)); }); }
   save();
