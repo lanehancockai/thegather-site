@@ -1,11 +1,14 @@
 /* The Gather: the black paper slowly burns away (Lane, 2026-12-26).
 
    - Starts very faintly at two random spots: one right in a corner of the
-     paper, the other somewhere in the opposite half and burns the whole card away in 7 minutes of time on the page.
+     paper, the other somewhere in the opposite half and burns the whole card away in 5 minutes of time on the page.
    - Burned areas are painted pure black (the page colour), so they read as
      holes; the words, church, form, and footer sit above this layer and stay.
    - Edge, from the hole outward: a thin flickering orange ember line, a dark
      charred rim, and an uneven brown scorch stain, like real burnt paper.
+   - A low, subtle flame licks up from parts of the burning edge, and bits of ash
+     and a few sparks lift off it, drift, and fade (their own canvas, .ash,
+     behind the words).
    - Remembered on the visitor's own device (localStorage "gather-burn": the two
      spots and the seconds burned). Nothing is sent anywhere.
    - Off for Reduce Motion and when WebGL2 is missing (the paper simply stays).
@@ -25,7 +28,8 @@
   var params = new URLSearchParams(location.search);
   var mode = params.get('burn');
   var FAST = mode === 'fast';
-  var TOTAL = FAST ? 30 : 420;              /* seconds for the whole burn */
+  var FULL = 300;                           /* seconds for the whole burn (5 minutes) */
+  var TOTAL = FAST ? 30 : FULL;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }
@@ -38,11 +42,15 @@
     /* one spot starts right in a corner of the paper (Lane), the other somewhere in the opposite half */
     var a = [left ? 0.015 + r() * 0.03 : 0.955 + r() * 0.03, top ? 0.01 + r() * 0.025 : 0.965 + r() * 0.025];
     var b = [0.15 + r() * 0.7, top ? 0.55 + r() * 0.35 : 0.1 + r() * 0.35];
-    return { v: 2, s: [a, b], k: [0.88 + r() * 0.24, 0.88 + r() * 0.24], lag: r() * 0.006,
+    return { v: 3, s: [a, b], k: [0.88 + r() * 0.24, 0.88 + r() * 0.24], lag: r() * 0.006,
              seed: Math.floor(r() * 1e9), t: 0 };
   }
   var state = null;
-  if (!FAST) state = store(function (ls) { var x = JSON.parse(ls.getItem(KEY) || 'null'); return x && x.v === 2 && x.s ? x : null; });
+  if (!FAST) state = store(function (ls) {
+    var x = JSON.parse(ls.getItem(KEY) || 'null');
+    if (x && x.v === 2 && x.s) { x.t *= FULL / 420; x.v = 3; }   /* saved when the burn took 7 minutes: keep the same point */
+    return x && x.v === 3 && x.s ? x : null;
+  });
   if (!state) state = fresh();
   function save() { if (!FAST) store(function (ls) { ls.setItem(KEY, JSON.stringify(state)); }); }
   save();
@@ -138,14 +146,14 @@
     'precision highp float;\n' +
     'in vec2 vUv; out vec4 o;\n' +
     'uniform sampler2D uDetail; uniform vec2 uSize; uniform float uLo; uniform float uSpan;\n' +
-    'uniform float uFront; uniform float uTime; uniform float uIntro;\n' +
+    'uniform float uFront; uniform float uTime; uniform float uIntro; uniform float uPx;\n' +
     NOISE +
+    'float dist(vec4 t){ return (floor(t.r * 255.0 + 0.5) * 256.0 + floor(t.g * 255.0 + 0.5)) / 65535.0 * uSpan + uLo - uFront; }\n' +
     'void main(){\n' +
     '  vec4 t = texelFetch(uDetail, ivec2(gl_FragCoord.xy), 0);\n' +
-    '  float d = (floor(t.r * 255.0 + 0.5) * 256.0 + floor(t.g * 255.0 + 0.5)) / 65535.0 * uSpan + uLo;\n' +
-    '  float v = d - uFront;                       /* CSS px from the burning edge; below 0 = burned */\n' +
+    '  float v = dist(t);                          /* CSS px from the burning edge; below 0 = burned */\n' +
     '  if (v > 60.0) { o = vec4(0.0); return; }    /* untouched paper */\n' +
-    '  if (v < -8.0) { o = vec4(0.0, 0.0, 0.0, uIntro); return; }   /* deep in a hole */\n' +
+    '  if (v < -50.0) { o = vec4(0.0, 0.0, 0.0, uIntro); return; }  /* deep in a hole, past the flames */\n' +
     '  float n = t.b;\n' +
     /* brown scorch stain spreading ahead of the edge */
     '  float reach = 16.0 + 42.0 * n;\n' +
@@ -164,6 +172,29 @@
     '  float g = exp(-max(v, 0.0) / 7.0) * 0.16 * fl * (1.0 - b);\n' +
     '  vec3 ember = mix(vec3(0.95, 0.30, 0.05), vec3(1.0, 0.72, 0.32), clamp(e * 1.3, 0.0, 1.0));\n' +
     '  col += ember * (e * 0.95) + vec3(0.9, 0.35, 0.08) * g; a = max(a, clamp(e * 0.95 + g, 0.0, 1.0));\n' +
+    /* low flame: only some stretches of the edge are alight at a time; each pixel looks down for a burning edge below it */
+    '  float lit = smoothstep(0.38, 0.70, vn(px / 52.0 + vec2(uTime * 0.11, uTime * 0.16)));\n' +
+    '  if (lit > 0.0) {\n' +
+    '    float tongue = 0.7 * vn(vec2(px.x / 7.0, (px.y + uTime * 44.0) / 24.0)) + 0.3 * vn(vec2(px.x / 3.0 + 9.0, (px.y + uTime * 60.0) / 12.0));\n' +
+    '    float hgt = (4.0 + 44.0 * tongue * tongue) * lit;\n' +
+    '    float sway = (vn(vec2(px.x / 14.0, (px.y + uTime * 34.0) / 13.0)) - 0.5) * 0.9;\n' +
+    '    float fire = 0.0; ivec2 top = textureSize(uDetail, 0) - 1;\n' +
+    '    float w0 = v;\n' +
+    '    for (int i = 1; i <= 20; i++) {\n' +
+    '      float dy = float(i) * 2.0;\n' +
+    '      if (dy - 2.0 > hgt) break;\n' +
+    '      float w = dist(texelFetch(uDetail, clamp(ivec2(gl_FragCoord.xy + vec2(sway * dy, -dy) * uPx), ivec2(0), top), 0));\n' +
+    '      if (w * w0 <= 0.0) {                    /* crossed the edge: how far down it really is */\n' +
+    '        float at = dy - 2.0 + 2.0 * abs(w0) / max(abs(w0) + abs(w), 0.001);\n' +
+    '        fire = max(0.0, 1.0 - at / hgt); break;\n' +
+    '      }\n' +
+    '      w0 = w;\n' +
+    '    }\n' +
+    '    fire *= smoothstep(0.0, 16.0, px.y);      /* fades out before the top of the canvas */\n' +
+    '    float fa = smoothstep(0.0, 0.8, fire) * 0.72;\n' +
+    '    vec3 fc = mix(mix(vec3(0.72, 0.13, 0.02), vec3(1.0, 0.42, 0.08), smoothstep(0.05, 0.5, fire)), vec3(1.0, 0.76, 0.36), smoothstep(0.55, 1.0, fire));\n' +
+    '    col = fc * fa + col * (1.0 - fa); a = fa + a * (1.0 - fa);\n' +
+    '  }\n' +
     '  o = vec4(col, a) * uIntro;\n' +
     '}';
 
@@ -185,7 +216,7 @@
   }
   function setup() {
     progD = program(FS_DETAIL, ['uField', 'uGrid', 'uSize', 'uMaxPx', 'uLo', 'uSpan'], UD);
-    progM = program(FS_MAIN, ['uDetail', 'uSize', 'uLo', 'uSpan', 'uFront', 'uTime', 'uIntro'], UM);
+    progM = program(FS_MAIN, ['uDetail', 'uSize', 'uLo', 'uSpan', 'uFront', 'uTime', 'uIntro', 'uPx'], UM);
     if (!progD || !progM) return false;
     var buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -245,8 +276,8 @@
     return true;
   }
 
-  /* the front: starts 24 px short of the spots and eases in, so the first 25 to 40 s is only a
-     faint brown scorch (fading in over the first 8 s); then a pinhole opens. Passes the last corner at 7:00 */
+  /* the front: starts 24 px short of the spots and eases in, so the first 20 to 30 s is only a
+     faint brown scorch (fading in over the first 8 s); then a pinhole opens. Passes the last corner at 5:00 */
   function frontPx(p) { var maxPx = H * range; return -24 + (maxPx + 24 + 14) * Math.pow(p, 1.45); }
 
   function draw(now) {
@@ -260,27 +291,97 @@
     gl.uniform2f(UM.uSize, W, H);
     gl.uniform1f(UM.uLo, lh[0]); gl.uniform1f(UM.uSpan, lh[1] - lh[0]);
     gl.uniform1f(UM.uFront, frontPx(p));
+    gl.uniform1f(UM.uPx, canvas.width / W);
     gl.uniform1f(UM.uTime, (now / 1000) % 1000);
-    gl.uniform1f(UM.uIntro, Math.min(1, p * 420 / 8));
+    gl.uniform1f(UM.uIntro, Math.min(1, p * FULL / 8));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  /* ---------- ash: flakes and a few sparks lift off the burning edge, drift, and fade ---------- */
+  var ash = document.querySelector('.ash'), ax = ash && ash.getContext('2d');
+  var AW = 0, AH = 0, offX = 0, offY = 0, bits = [], edge = [], lastScan = -1e9, owed = 0;
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function fitAsh() {
+    var r = ash.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+    if (c.width > 2) { offX = c.left - r.left; offY = c.top - r.top; }   /* where the paper sits on the ash canvas */
+    if (Math.abs(r.width - AW) < 2 && Math.abs(r.height - AH) < 2) return;
+    AW = r.width; AH = r.height;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    ash.width = Math.round(AW * dpr); ash.height = Math.round(AH * dpr);
+    ax.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function findEdge() {                         /* which points of the paper are burning right now */
+    var maxPx = H * range, f = frontPx(progress()) / maxPx, band = 3 / maxPx;
+    edge.length = 0;
+    for (var i = 0; i < field.length; i++) if (Math.abs(field[i] - f) < band) edge.push(i);
+  }
+  function lift() {
+    var i = edge[Math.floor(Math.random() * edge.length)], spark = Math.random() < 0.28, shape = [];
+    for (var n = 0; n < 5; n++) shape.push(rand(0.45, 1));
+    bits.push({
+      x: offX + (i % GW) / (GW - 1) * W, y: offY + Math.floor(i / GW) / (GH - 1) * H,
+      vx: rand(-6, 6), vy: spark ? -rand(28, 62) : -rand(14, 38), fall: rand(8, 16),
+      size: spark ? rand(0.6, 1.1) : rand(1.2, 3.8), spark: spark, shape: shape, grey: rand(95, 165),
+      rot: rand(0, 6.28), spin: rand(-1.2, 1.2), flip: rand(0, 6.28), flips: rand(0.8, 2.4), sway: rand(0, 6.28),
+      hot: rand(0.8, 2.2), age: 0, life: spark ? rand(0.8, 1.8) : rand(5, 9)
+    });
+  }
+  function drawAsh(dt, now, burning) {
+    if (!ax) return;
+    fitAsh();
+    if (burning) {
+      if (now - lastScan > 500) { findEdge(); lastScan = now; }
+      var small = W < 500, most = small ? 55 : 90;
+      if (edge.length) owed = Math.min(3, owed + dt * Math.min(small ? 7 : 12, 0.5 + edge.length * 0.028));
+      while (owed >= 1) { owed--; if (edge.length && bits.length < most) lift(); }
+    }
+    ax.clearRect(0, 0, AW, AH);
+    for (var i = bits.length - 1; i >= 0; i--) {
+      var b = bits[i];
+      b.age += dt;
+      if (b.age >= b.life) { bits.splice(i, 1); continue; }
+      if (!b.spark) b.vy += (b.fall - b.vy) * 0.35 * dt;            /* heat lifts it, then it flutters down */
+      b.x += (b.vx + Math.sin(b.sway + b.age * 1.7) * 8) * dt; b.y += b.vy * dt;
+      b.rot += b.spin * dt; b.flip += b.flips * dt;
+      var room = Math.min(b.x, AW - b.x, b.y, AH - b.y) / 20;       /* fades before the canvas ends */
+      var al = Math.min(1, b.age / 0.2) * Math.min(1, (b.life - b.age) / (b.spark ? 0.6 : 1.5)) * Math.max(0, Math.min(1, room));
+      if (al <= 0) continue;
+      var heat = b.spark ? 1 : Math.max(0, 1 - b.age / b.hot);      /* leaves the edge glowing, cools to grey */
+      ax.globalAlpha = al * (b.spark ? 0.95 : 0.8);
+      ax.fillStyle = 'rgb(' + Math.round(b.grey + (255 - b.grey) * heat) + ',' + Math.round(b.grey + (138 - b.grey) * heat) + ',' + Math.round(b.grey + (48 - b.grey) * heat) + ')';
+      var c = Math.cos(b.rot), s = Math.sin(b.rot), sq = 0.3 + 0.7 * Math.abs(Math.cos(b.flip));
+      ax.beginPath();
+      for (var n = 0; n < 5; n++) {
+        var an = n * 1.2566, q = b.size * b.shape[n], X = Math.cos(an) * q, Y = Math.sin(an) * q * sq;
+        ax.lineTo(b.x + X * c - Y * s, b.y + X * s + Y * c);
+      }
+      ax.fill();
+    }
+    ax.globalAlpha = 1;
+  }
+
   /* ---------- run: about 30 frames a second, only while visible ---------- */
-  var raf = 0, last = 0, lastDraw = 0, lastSave = 0, hold = false;
+  var raf = 0, last = 0, lastDraw = 0, lastSave = 0, hold = false, done = false;
   function running() { return root.dataset.motion === 'on' && !reduce.matches && !document.hidden && !lost; }
   function frame(now) {
     raf = 0;
     if (!running()) return;
     var dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
-    if (!hold) state.t += dt;
-    if (progress() >= 1) { save(); finish(); return; }
-    if (now - lastSave > 5000) { save(); lastSave = now; }
-    if (now - lastDraw >= 32) { fit(); draw(now); lastDraw = now; }
+    if (!hold && !done) state.t += dt;
+    if (!done && progress() >= 1) { done = true; save(); finish(); }
+    if (!done && now - lastSave > 5000) { save(); lastSave = now; }
+    if (now - lastDraw >= 32) {
+      if (!done) { fit(); draw(now); }
+      drawAsh(lastDraw ? Math.min(0.1, (now - lastDraw) / 1000) : 0, now, !done);
+      lastDraw = now;
+      if (done && !bits.length) return;         /* the last ash has faded: plain black, nothing left to draw */
+    }
     raf = requestAnimationFrame(frame);
   }
   function update() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    last = 0;
+    last = lastDraw = 0;
+    if (done) { if (running() && bits.length) raf = requestAnimationFrame(frame); return; }
     if (!fit()) return;
     if (running()) raf = requestAnimationFrame(frame);
     else { save(); draw(performance.now()); }     /* paused: show where it is */
@@ -301,7 +402,8 @@
 
   /* test hook, only with ?burn=fast: jump to a point in the burn (0 to 1) */
   if (FAST) window.gatherBurn = {
-    set: function (p, freeze) { state.t = p * TOTAL; hold = !!freeze; fit(); draw(performance.now()); },
+    set: function (p, freeze) { if (done) { done = false; delete root.dataset.burnt; } lastScan = -1e9; state.t = p * TOTAL; hold = !!freeze; fit(); draw(performance.now()); if (!raf) update(); },
+    bits: bits,
     spots: function (s, seed) { state.s = s; if (seed) state.seed = seed; ready = false; fit(); draw(performance.now()); },
     lose: function () { var x = gl.getExtension('WEBGL_lose_context'); if (x) { x.loseContext(); setTimeout(function () { x.restoreContext(); }, 400); } },
     state: state
