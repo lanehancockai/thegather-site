@@ -47,15 +47,6 @@ p, h1, h2 { margin: 0; font-weight: 700; }
 .glow { text-shadow: 0 0 calc(var(--u) * 4) var(--glow); }
 .church { opacity: .34; }   /* 25% in the PSD; white linework */
 .church img { display: block; width: 100%; height: auto; }
-/* glitch layers: the same drawing in red and in blue, hidden until a glitch */
-.church::before, .church::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  -webkit-mask: url("assets/church.png") center / 100% 100% no-repeat;
-  mask: url("assets/church.png") center / 100% 100% no-repeat;
-  mix-blend-mode: screen;
-}
-.church::before { background: #ff3d57; }
-.church::after { background: #35d6ff; }
 
 /* ---------- computers and tablets: the poster, laid out like Photoshop ---------- */
 @media (min-width: 760px) {
@@ -207,33 +198,20 @@ html[data-motion="on"] .dust { display: block; }
   48%      { opacity: .38; }
   52%      { opacity: .44; }
 }
-html[data-motion="on"] .church img { animation: glitch-jump 6.8s steps(1) infinite; }
-html[data-motion="on"] .church::before { animation: glitch-red 6.8s steps(1) infinite; }
-html[data-motion="on"] .church::after { animation: glitch-blue 6.8s steps(1) infinite; }
-@keyframes glitch-jump {
-  0%, 71.5%, 74.5%, 100% { transform: none; }
-  72%   { transform: translateX(calc(var(--u) * .8)); }
-  72.6% { transform: translateX(calc(var(--u) * -.6)); }
-  73.4% { transform: translateX(calc(var(--u) * .4)); }
-  74%   { transform: none; }
-}
-@keyframes glitch-red {
-  0%, 71.5%, 74.5%, 100% { opacity: 0; transform: none; clip-path: none; }
-  72%   { opacity: 1; transform: translateX(calc(var(--u) * -3)); clip-path: inset(22% 0 70% 0); }
-  72.6% { opacity: 1; transform: translateX(calc(var(--u) * 2.5)); clip-path: inset(58% 0 34% 0); }
-  73.4% { opacity: .9; transform: translateX(calc(var(--u) * -2)); clip-path: inset(76% 0 15% 0); }
-  74%   { opacity: .7; transform: translateX(calc(var(--u) * 1.5)); clip-path: inset(40% 0 54% 0); }
-}
-@keyframes glitch-blue {
-  0%, 71.5%, 74.5%, 100% { opacity: 0; transform: none; clip-path: none; }
-  72%   { opacity: 1; transform: translateX(calc(var(--u) * 3)); clip-path: inset(26% 0 66% 0); }
-  72.6% { opacity: 1; transform: translateX(calc(var(--u) * -2.5)); clip-path: inset(64% 0 28% 0); }
-  73.4% { opacity: .9; transform: translateX(calc(var(--u) * 2)); clip-path: inset(12% 0 80% 0); }
-  74%   { opacity: .7; transform: translateX(calc(var(--u) * -1.5)); clip-path: inset(46% 0 47% 0); }
+/* church glitch: a plain flicker, like a screen losing signal for a moment, every 16 s (Lane 2026-12-26) */
+html[data-motion="on"] .church img { animation: church-flicker 16s steps(1) infinite; }
+@keyframes church-flicker {
+  0%, 85%, 88.2%, 100% { opacity: 1; transform: none; }
+  85.4% { opacity: .35; transform: translateX(calc(var(--u) * .8)); }
+  85.9% { opacity: 1;   transform: none; }
+  86.4% { opacity: .55; transform: translateX(calc(var(--u) * -.5)); }
+  86.8% { opacity: .2;  transform: none; }
+  87.4% { opacity: .8;  transform: translateX(calc(var(--u) * .3)); }
+  87.8% { opacity: 1;   transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-motion="on"] .glow, html[data-motion="on"] .church,
-  html[data-motion="on"] .church img, html[data-motion="on"] .church::before, html[data-motion="on"] .church::after { animation: none; }
+  html[data-motion="on"] .church img { animation: none; }
   html[data-motion="on"] .dust { display: none; }
 }
 
