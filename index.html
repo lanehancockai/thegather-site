@@ -10,6 +10,9 @@
 <meta property="og:description" content="A space for God. Sign up to hear about the next gathering.">
 <link rel="icon" type="image/png" href="assets/church.png">
 <style>
+/* Inter (SIL Open Font License, assets/fonts/LICENSE.txt), in the clean grotesk style of Lane's album reference */
+@font-face { font-family: "Inter"; src: url("assets/fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 /* The Gather sign-up page.
    Built from "The Gather - working.psd" (736 x 920). Every position below is the
    Photoshop position in that canvas, scaled by --u (one design pixel).
@@ -17,8 +20,7 @@
 :root {
   --ink: #E6E6E4;                 /* text colour from the PSD */
   --line: rgba(230, 230, 228, .62);/* form lines and button box, 60% in the PSD */
-  --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
-  --mono: Menlo, "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
+  --sans: "Inter", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;   /* one font all around (Lane 2026-12-26) */
   --glow: rgba(255, 255, 255, .45);/* Outer Glow: white, 45%, size 4 */
 }
 * { box-sizing: border-box; }
@@ -28,11 +30,12 @@ body {
   display: grid;
   place-items: center;
   font-family: var(--sans);
-  font-weight: 700;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
 }
-p, h1, h2 { margin: 0; font-weight: 700; }
+p, h1, h2 { margin: 0; font-weight: 500; }
+.title { font-weight: 600; }
 
 /* ---------- the card ---------- */
 .poster { position: relative; }
@@ -43,8 +46,24 @@ p, h1, h2 { margin: 0; font-weight: 700; }
     url("assets/card.jpg?v=2") center / cover no-repeat,
     #1e2225;
 }
+.card::after {                       /* real paper edge: uneven cut, small chips, thin light rim (Lane 2026-12-26) */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: calc(var(--u) * 24) solid transparent;
+  border-image: url("assets/card-edge.png?v=1") 60 stretch;
+}
 .dust { position: absolute; pointer-events: none; display: none; }
-.glow { text-shadow: 0 0 calc(var(--u) * 4) var(--glow); }
+.glow { --soft: calc(var(--u) * .2); filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4) var(--glow)); }   /* edges softened a touch, like ink on paper */
+/* words printed into the paper: letters filled with a grainy ink texture, and the
+   card's mottling shows faintly through them (Lane 2026-12-26) */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .mono { filter: blur(calc(var(--u) * .2)); }
+  .glow, .mono {
+    background: url("assets/ink.png?v=2") 0 0 / calc(var(--u) * 128) calc(var(--u) * 128) repeat;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    mix-blend-mode: screen;
+  }
+}
 .church { opacity: .34; }   /* 25% in the PSD; white linework */
 .church img { display: block; width: 100%; height: auto; }
 
@@ -77,23 +96,24 @@ p, h1, h2 { margin: 0; font-weight: 700; }
     left: calc(var(--u) * 383); top: calc(var(--u) * 434.5); width: calc(var(--u) * 220);
   }
 
+  /* NAME down to FOLLOW THE JOURNEY: one group, its middle lined up with the church's middle */
   .signup {
     position: absolute;
-    left: calc(var(--u) * 177); top: calc(var(--u) * 549 - var(--u) * 3);
-    width: calc(var(--u) * 181);
-    --f: calc(10px * var(--w) / 736 * 1.55);
+    left: calc(var(--u) * 177); top: calc(var(--u) * var(--sy, 509));
+    width: calc(var(--u) * 150);
+    --f: calc(var(--u) * 9);
   }
-  .signup label { display: block; font-size: var(--f); line-height: 1.2; padding-left: calc(var(--u) * 3); }
+  .signup label { display: block; font-size: var(--f); line-height: 1.2; }
   .signup input {
-    width: 100%; height: calc(var(--u) * 26);
-    margin: calc(var(--u) * 4) 0 calc(var(--u) * 10);
-    padding: 0 calc(var(--u) * 6);
-    font-size: calc(var(--f) * .82);
+    width: 100%; height: calc(var(--u) * 15);
+    margin: calc(var(--u) * 3) 0 calc(var(--u) * 7);
+    padding: 0 calc(var(--u) * 4);
+    font-size: var(--f);
   }
-  .signup button { height: calc(var(--u) * 37); margin-top: calc(var(--u) * 6); font-size: var(--f); }
-  .welcome { font-size: calc(var(--f) * 1.05); padding-top: calc(var(--u) * 40); }
+  .signup button { height: calc(var(--u) * 20); margin-top: calc(var(--u) * 4); font-size: var(--f); }
+  .welcome { font-size: calc(var(--f) * 1.15); padding-top: calc(var(--u) * 24); }
 
-  .mono { font-family: var(--mono); }
+  .mono { line-height: 1.45; }
 
   .foot {
     position: absolute;
@@ -124,6 +144,7 @@ p, h1, h2 { margin: 0; font-weight: 700; }
   .corner-row { display: flex; justify-content: space-between; }
   .title { font-size: 18px; text-align: center; margin: 72px 0 40px; }
   .expanding { margin-bottom: 6px; }
+  .space { margin-bottom: 8px; }
   .lines span { display: block; }
   .lines .gap { height: 8px; }
   .church { display: block; width: min(62%, 260px); margin: 34px auto 30px; }
@@ -132,7 +153,7 @@ p, h1, h2 { margin: 0; font-weight: 700; }
   .signup input { width: 100%; height: 42px; margin: 6px 0 16px; padding: 0 10px; font-size: 16px; }
   .signup button { height: 46px; font-size: 15px; margin-top: 4px; }
   .welcome { font-size: 16px; padding: 24px 0; text-align: center; }
-  .mono { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
+  .mono { font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
   .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 11px; }
   .foot a { padding: 14px; }
   .foot svg { width: 20px; height: 20px; }
@@ -147,31 +168,33 @@ p, h1, h2 { margin: 0; font-weight: 700; }
   -webkit-appearance: none; appearance: none;
   color: var(--ink);
   font-family: var(--sans);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: .02em;
   outline: none;
   transition: border-color .25s, background .25s;
 }
 .signup input:focus { border-color: var(--ink); background: rgba(230,230,228,.05); }
-.signup button {
+.signup button {                       /* white, round SUBMIT button (Lane 2026-12-26) */
   display: block; width: 100%;
-  background: transparent;
-  border: 1.5px solid var(--line);
-  border-radius: 0;
-  color: var(--ink);
+  background: #ECECEA url("assets/ink.png?v=2") 0 0 / calc(var(--u) * 128) calc(var(--u) * 128) repeat;
+  background-blend-mode: soft-light;
+  border: 0;
+  border-radius: 999px;
+  color: #141618;
   font-family: var(--sans);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: .06em;
   cursor: pointer;
-  text-shadow: 0 0 calc(var(--u) * 4) var(--glow);
-  transition: background .25s, border-color .25s;
+  box-shadow: 0 0 calc(var(--u) * 6) rgba(255,255,255,.22);
+  transition: background-color .25s, box-shadow .25s;
 }
-.signup button:hover, .signup button:focus-visible { background: rgba(230,230,228,.07); border-color: var(--ink); outline: none; }
+.signup button:hover, .signup button:focus-visible { background-color: #D6D6D4; box-shadow: 0 0 calc(var(--u) * 8) rgba(255,255,255,.3); outline: none; }
 .signup button:disabled { opacity: .6; cursor: default; }
 .trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .welcome { display: none; text-align: center; white-space: nowrap; margin: 0 -25%; }
 .signup.done .field, .signup.done button { display: none; }
 .signup.done .welcome { display: block; }
-.mono { text-shadow: none; }
+.mono { letter-spacing: .04em; }
 
 /* ---------- footer: brand, contact, Instagram ---------- */
 .foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; line-height: 1; letter-spacing: .01em; }
@@ -183,15 +206,15 @@ p, h1, h2 { margin: 0; font-weight: 700; }
 .foot svg { fill: none; stroke: currentColor; stroke-width: 1.8; filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(255,255,255,.4)); }
 
 /* ---------- gentle motion (only when turned on) ---------- */
-html[data-motion="on"] .glow { animation: breathe 7.5s ease-in-out infinite; }
+html[data-motion="on"] .glow { animation: breathe 7.5s ease-in-out infinite; }   /* loops forever */
 html[data-motion="on"] .church { animation: churchglow 9s ease-in-out infinite; }
 html[data-motion="on"] .dust { display: block; }
 @keyframes breathe {
-  0%, 100% { text-shadow: 0 0 calc(var(--u) * 4) rgba(255,255,255,.42); }
-  38%      { text-shadow: 0 0 calc(var(--u) * 5) rgba(255,255,255,.62); }
-  41%      { text-shadow: 0 0 calc(var(--u) * 4) rgba(255,255,255,.48); }
-  44%      { text-shadow: 0 0 calc(var(--u) * 5) rgba(255,255,255,.60); }
-  70%      { text-shadow: 0 0 calc(var(--u) * 4.5) rgba(255,255,255,.50); }
+  0%, 100% { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4) rgba(255,255,255,.42)); }
+  38%      { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 5) rgba(255,255,255,.62)); }
+  41%      { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4) rgba(255,255,255,.48)); }
+  44%      { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 5) rgba(255,255,255,.60)); }
+  70%      { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4.5) rgba(255,255,255,.50)); }
 }
 @keyframes churchglow {
   0%, 100% { opacity: .34; }
@@ -237,12 +260,11 @@ html[data-preview] .switch {
     <p class="at glow right" style="--x:603; --rx:626; --y:108; --fs:7">MORE.</p>
   </div>
 
-  <h1 class="at glow center title" style="--x:367; --y:222; --fs:10">THE GATHER</h1>
+  <h1 class="at glow center title" style="--x:367; --y:222; --fs:8.5">THE GATHER</h1>
 
-  <h2 class="at glow expanding" style="--x:180; --y:256; --fs:7">EXPANDING HEAVEN</h2>
-  <p class="at glow lines" style="--x:304; --y:256; --fs:7; --gap:2">
-    <span>A SPACE FOR GOD.</span>
-    <span class="gap" aria-hidden="true"></span>
+  <h2 class="at glow expanding" style="--x:104; --y:274; --fs:7">EXPANDING HEAVEN</h2>
+  <p class="at glow center space" style="--x:367; --y:246; --fs:7">A SPACE FOR GOD.</p>
+  <p class="at glow lines" style="--x:304; --y:274; --fs:7">
     <span>DESIRE TO BECOME MORE LIKE JESUS.</span>
     <span>LIVE AS FAMILY.</span>
     <span>REFLECT THROUGH WORSHIP &amp; ART.</span>
@@ -265,14 +287,14 @@ html[data-preview] .switch {
       <label for="website">Leave this empty</label>
       <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
     </div>
-    <button type="submit">SIGN UP</button>
+    <button type="submit">SUBMIT</button>
     <p class="welcome glow" role="status" aria-live="polite">WELCOME TO THE FAMILY.</p>
   </form>
 
-  <p class="at lines mono" style="--x:179; --y:716; --fs:9.5; --b:1.4">
+  <p class="at lines mono" style="--x:177; --y:617; --fs:6; --b:1.25">
     <span>BE A PART OF THE STORY</span>
     <span class="gap" aria-hidden="true"></span>
-    <span>GET UPDATES</span>
+    <span>ACCESS UPDATES</span>
     <span>DISCOVER WAYS TO GET INVOLVED</span>
     <span>FOLLOW THE JOURNEY</span>
   </p>
