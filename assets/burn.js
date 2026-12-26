@@ -6,10 +6,11 @@
      holes; the words, church, form, and footer sit above this layer and stay.
    - Edge, from the hole outward: a thin flickering orange ember line, a dark
      charred rim, and an uneven brown scorch stain, like real burnt paper.
-   - One small flame per hole, two at most. It stays lit, moves out with the edge,
+   - Flames are off. data-flames="on" on the canvas brings them back: one small
+     flame per hole, two at most. It stays lit, moves out with the edge,
      and creeps along it; it only goes out when its paper is gone. The rest of
      the edge is a sooty, curled char band (Lane's burning paper photos).
-   - Bits of ash and a few sparks lift off the edge, drift, and fade (their own
+   - Bits of ash (and a few sparks if flames are on) lift off, drift, and fade (their own
      canvas, .ash, behind the words).
    - Remembered on the visitor's own device (localStorage "gather-burn": the two
      spots and the seconds burned). Nothing is sent anywhere.
@@ -17,7 +18,7 @@
    - Test switches in the address: ?burn=fast (whole burn in 30 s, not saved),
      ?burn=reset (clear this device's saved burn).
    - Reusable on other pages (see the burning-paper skill in Lane OS). Optional
-     settings on the canvas: data-seconds, data-key, data-paper (CSS selector).
+     settings on the canvas: data-seconds, data-key, data-flames, data-paper (CSS selector).
 
    How it draws: the ragged burn pattern never changes, so it is worked out once
    (a coarse "how soon each point burns" map on the CPU, plus fine tearing noise
@@ -34,6 +35,7 @@
   var FAST = mode === 'fast';
   var FULL = +canvas.dataset.seconds || 300;   /* seconds for the whole burn (5 minutes) */
   var TOTAL = FAST ? 30 : FULL;
+  var FLAMES = canvas.dataset.flames === 'on';   /* off (Lane 2026-12-26): only the glowing edge, char, and ash */
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }
@@ -426,7 +428,7 @@
     }
     if (now - lastScan > 400) {
       findEdge(); lastScan = now;
-      state.s.forEach(function (s, n) {
+      if (FLAMES) state.s.forEach(function (s, n) {
         if (lit[n]) return;
         var b = seat(s, line);
         if (b) { lit[n] = true; if (!b.gone) light(b.x, b.y, b.lo); }
@@ -468,7 +470,7 @@
       f.lost = aim < 0.05 && f.k < 0.03 ? f.lost + dt : 0;
       if (f.lost > 0.3 && f.age > 2) { lastX = f.x; lastY = f.y; fires.splice(i, 1); cold = 0; }
     }
-    if (fires.length || !lit.length || edge.length < 30 || p > 0.96) return;
+    if (!FLAMES || fires.length || !lit.length || edge.length < 30 || p > 0.96) return;
     cold += dt;
     if (cold < 2.5) return;
     var pick = -1, close = 1e9;
@@ -479,7 +481,7 @@
     light((edge[pick] % EW) * 3, Math.floor(edge[pick] / EW) * 3, line - 150);
   }
   function lift() {
-    var i = edge[Math.floor(Math.random() * edge.length)], spark = Math.random() < 0.28, shape = [];
+    var i = edge[Math.floor(Math.random() * edge.length)], spark = FLAMES && Math.random() < 0.28, shape = [];
     for (var n = 0; n < 5; n++) shape.push(rand(0.45, 1));
     var from = spark && fires.length ? fires[Math.floor(Math.random() * fires.length)] : null;   /* sparks come off a flame */
     if (spark && (!from || from.k < 0.3)) return;
