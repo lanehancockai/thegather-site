@@ -234,7 +234,7 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
 .mono { letter-spacing: .04em; }
 
 /* ---------- GO, GIVE, GOOD SOIL: strips of black cloth tape stuck on the paper by hand, with the words printed small in
-   the center, from Lane's tape reference. No shadow anywhere (Lane 2026-12-26). Each strip shows the left end and the right end of a long picture,
+   the center, from Lane's tape reference. No shadow anywhere, and all three sit straight (Lane 2026-12-26). Each strip shows the left end and the right end of a long picture,
    so nothing stretches. Tape maker: the-gather-tape.py ---------- */
 .doors { display: flex; }
 .doors a {
@@ -242,7 +242,6 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   display: flex; align-items: center; justify-content: center;
   color: #E0DED8; text-decoration: none; white-space: nowrap;
   font-family: "DM Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 400; line-height: 1; letter-spacing: .05em;
-  transform: rotate(var(--tilt)) translateY(var(--drop, 0%));
   transition: filter .2s, transform .2s;
 }
 .doors a::before, .doors a::after {
@@ -259,12 +258,12 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
     -webkit-text-fill-color: transparent;
   }
 }
-.doors [data-door="go"]   { --tape: url("assets/tape-go.webp?v=6"); --tilt: -2.2deg; }
-.doors [data-door="give"] { --tape: url("assets/tape-give.webp?v=6"); --tilt: 1.3deg; --drop: 6%; }
-.doors [data-door="soil"] { --tape: url("assets/tape-soil.webp?v=6"); --tilt: -1.1deg; --drop: -4%; }
+.doors [data-door="go"]   { --tape: url("assets/tape-go.webp?v=6"); }
+.doors [data-door="give"] { --tape: url("assets/tape-give.webp?v=6"); }
+.doors [data-door="soil"] { --tape: url("assets/tape-soil.webp?v=6"); }
 .doors[hidden], .doors a[hidden] { display: none; }
 .doors a:hover { filter: brightness(1.18); }
-.doors a:active { transform: rotate(var(--tilt)) translateY(calc(var(--drop, 0%) + 1px)); }
+.doors a:active { transform: translateY(1px); }
 .doors a:focus-visible { outline: 1px solid var(--line); outline-offset: 3px; }
 
 /* ---------- footer: groupchat, contact, Instagram ---------- */
