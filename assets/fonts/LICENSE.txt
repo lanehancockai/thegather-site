@@ -1,5 +1,5 @@
-Overpass Mono (OverpassMono-Regular.woff, letters and numbers only):
-Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+DM Mono (DMMono-Regular.woff, letters and numbers only):
+Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)
 Licensed under the same SIL Open Font License, Version 1.1, printed below.
 
 Inter (Inter-Medium.woff2, Inter-SemiBold.woff2):

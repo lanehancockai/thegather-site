@@ -13,7 +13,7 @@
 /* Inter (SIL Open Font License, assets/fonts/LICENSE.txt), in the clean grotesk style of Lane's album reference */
 @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Overpass Mono"; src: url("assets/fonts/OverpassMono-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }   /* only for the lettering on the tape */
+@font-face { font-family: "DM Mono"; src: url("assets/fonts/DMMono-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }   /* only for the printing on the tape */
 /* The Gather sign-up page.
    Built from "The Gather - working.psd" (736 x 920). Every position below is the
    Photoshop position in that canvas, scaled by --u (one design pixel).
@@ -74,14 +74,20 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
 /* ---------- computers and tablets: the poster, laid out like Photoshop ---------- */
 @media (min-width: 760px) {
   .poster {
+    --more: 0;                    /* extra paper at the bottom, for the taped buttons */
     --w: max(680px, min(100vw, calc(100svh * 736 / 920)));
     --u: calc(var(--w) / 736);
     --b: 1.55;                    /* text size boost */
     width: var(--w);
     aspect-ratio: 736 / 920;
   }
+  [data-doors] .poster {          /* 66 longer; most of that comes out of the empty black above the paper */
+    --more: 66;
+    --w: max(680px, min(100vw, calc(100svh * 736 / 936)));
+    aspect-ratio: 736 / 986; margin-top: calc(var(--u) * -50);
+  }
   .burn { left: 0; top: 0; width: 100%; height: 100%; }   /* bigger than the paper, so flames can rise past its edges */
-  .card, .dust { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * 737); }
+  .card, .dust { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * (737 + var(--more))); }
   .at {
     position: absolute;
     --f: calc(var(--fs) * var(--u) * var(--b));
@@ -126,13 +132,13 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
 
   .mono { line-height: 1.45; }
 
-  .doors { position: absolute; left: calc(var(--u) * 104); width: calc(var(--u) * 522); top: calc(var(--u) * 766); gap: calc(var(--u) * 18); }
-  .doors a { height: calc(var(--u) * 33); padding: 0 calc(var(--u) * 20) 0 calc(var(--u) * 17); font-size: calc(var(--u) * 12.5); }
+  .doors { position: absolute; left: calc(var(--u) * 104); width: calc(var(--u) * 522); top: calc(var(--u) * 798); gap: calc(var(--u) * 20); }
+  .doors a { height: calc(var(--u) * 42); font-size: calc(var(--u) * 11.5); }   /* small on the tape */
 
   .foot {
     position: absolute;
     left: calc(var(--u) * 104); width: calc(var(--u) * 522);
-    top: calc(var(--u) * 856); height: calc(var(--u) * 32);
+    top: calc(var(--u) * (856 + var(--more))); height: calc(var(--u) * 32);
     font-size: calc(var(--u) * 7 * 1.55);
   }
   .foot svg { width: calc(var(--u) * 16); height: calc(var(--u) * 16); }
@@ -172,8 +178,9 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .textline { font-size: 14px; margin: 0; }
   .fine { font-size: 6px; margin-top: 12px; }
   .mono { font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
-  .doors { margin-top: 28px; gap: 7px; }
-  .doors a { height: 44px; padding: 0 15px 0 14px; font-size: 13.5px; }
+  [data-doors] .poster { padding-bottom: 122px; }   /* a little more paper under the tape */
+  .doors { margin-top: 40px; gap: 7px; }
+  .doors a { height: 46px; font-size: 12.5px; }   /* small on the tape */
   .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 11px; }
   .foot a { padding: 14px; }
   .foot svg { width: 20px; height: 20px; }
@@ -224,15 +231,15 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
 }
 .mono { letter-spacing: .04em; }
 
-/* ---------- GO, GIVE, GOOD SOIL: strips of black cloth tape stuck on the paper, from Lane's tape reference (2026-12-26).
-   Each strip shows the left end and the right end of a long picture, so nothing stretches. Tape maker: the-gather-tape.py ---------- */
+/* ---------- GO, GIVE, GOOD SOIL: strips of black cloth tape stuck on the paper by hand, with the words printed small in
+   the center, from Lane's tape reference. No shadow anywhere (Lane 2026-12-26). Each strip shows the left end and the right end of a long picture,
+   so nothing stretches. Tape maker: the-gather-tape.py ---------- */
 .doors { display: flex; }
 .doors a {
   position: relative; isolation: isolate; flex: 1 1 auto;
-  display: flex; align-items: center;
-  color: #E6E4DE; text-decoration: none; white-space: nowrap;
-  font-family: "Overpass Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 400; line-height: 1; letter-spacing: .02em;
-  filter: drop-shadow(0 1px 1px rgba(0,0,0,.75)) drop-shadow(0 3px 6px rgba(0,0,0,.45));
+  display: flex; align-items: center; justify-content: center;
+  color: #E0DED8; text-decoration: none; white-space: nowrap;
+  font-family: "DM Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 400; line-height: 1; letter-spacing: .05em;
   transform: rotate(var(--tilt)) translateY(var(--drop, 0%));
   transition: filter .2s, transform .2s;
 }
@@ -242,19 +249,19 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
 }
 .doors a::before { left: 0; width: calc(50% + 1px); }
 .doors a::after { right: 0; width: 50%; background-position: right center; }
-.doors [data-door="go"]   { --tape: url("assets/tape-go.webp?v=2");   --tilt: -1.6deg; }
-.doors [data-door="give"] { --tape: url("assets/tape-give.webp?v=2"); --tilt: .9deg; --drop: 4%; }
-.doors [data-door="soil"] { --tape: url("assets/tape-soil.webp?v=2"); --tilt: -.7deg; --drop: -3%; }
-.doors span { display: block; }
+.doors span { display: block; padding-left: .05em; }   /* evens out the letter spacing, so centered really is centered */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .doors span {                       /* slightly worn ink, like the printing on real tape */
     background: url("assets/ink.png?v=2") 0 0 / 128px 128px repeat;
     -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; -webkit-text-stroke: .1px #E6E4DE;
+    -webkit-text-fill-color: transparent;
   }
 }
+.doors [data-door="go"]   { --tape: url("assets/tape-go.webp?v=6"); --tilt: -2.2deg; }
+.doors [data-door="give"] { --tape: url("assets/tape-give.webp?v=6"); --tilt: 1.3deg; --drop: 6%; }
+.doors [data-door="soil"] { --tape: url("assets/tape-soil.webp?v=6"); --tilt: -1.1deg; --drop: -4%; }
 .doors[hidden], .doors a[hidden] { display: none; }
-.doors a:hover { filter: brightness(1.22) drop-shadow(0 1px 1px rgba(0,0,0,.75)) drop-shadow(0 5px 9px rgba(0,0,0,.5)); }
+.doors a:hover { filter: brightness(1.18); }
 .doors a:active { transform: rotate(var(--tilt)) translateY(calc(var(--drop, 0%) + 1px)); }
 .doors a:focus-visible { outline: 1px solid var(--line); outline-offset: 3px; }
 
@@ -435,6 +442,7 @@ var DOORS = {
     else door.hidden = !preview;
   });
   row.hidden = false;
+  document.documentElement.setAttribute('data-doors', '');   /* makes the paper a little longer */
 })();
 
 document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].join('@');
