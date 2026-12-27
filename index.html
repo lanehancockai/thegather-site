@@ -149,6 +149,7 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   body { place-items: start stretch; }
   .poster {
     --u: 1px;
+    --t: min(12.75px, 3.44vw);   /* one text size for phones, letters as tall as the ones on Lane's reference page (2026-12-26); a touch smaller on the narrowest phones so no line runs off */
     margin: 14px;
     min-height: calc(100svh - 28px);
     padding: 26px 22px 104px;
@@ -161,28 +162,28 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
     radial-gradient(ellipse 90% 70% at 55% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.36) 100%),
     url("assets/card-tall.jpg?v=2"); background-size: auto, cover; background-position: center; }
   .poster > :not(.card):not(.dust):not(.burn):not(.ash):not(.foot) { position: relative; }
-  .at { font-size: 11px; line-height: 1.5; }
+  .at { font-size: var(--t); line-height: 20px; }
   .corner-row { display: flex; justify-content: space-between; }
-  .title { font-size: 18px; text-align: center; margin: 72px 0 40px; }
+  .title { font-size: 13.75px; text-align: center; margin: 72px 0 40px; }
   .expanding { margin-bottom: 6px; }
   .space .under { margin-top: 8px; background: none; mix-blend-mode: normal; }   /* in the flow here, so the parent's ink already covers it */
   .lines span { display: block; }
   .lines .gap { height: 8px; }
   .church { display: block; width: min(62%, 260px); margin: 34px auto 30px; }
-  .signup, .mono { width: 236px; max-width: 100%; margin-left: auto; margin-right: auto; }   /* NAME down to FOLLOW THE JOURNEY: one small group, centered under the church, sharing a left edge (Lane 2026-12-26) */
-  .signup { --f: 12px; }
-  .signup label { display: block; font-size: 12px; }
-  .signup input { width: 100%; height: 32px; margin: 5px 0 12px; padding: 0 8px; font-size: 16px; letter-spacing: 0; }   /* typed letters stay 16px: any smaller and iPhones zoom the page in */
-  .signup button { height: 34px; font-size: 12.5px; margin-top: 2px; }
-  .signup .welcome { font-size: 16px; padding: 24px 0; margin: 0; text-align: center; }   /* no wider than the form, or phones scroll sideways */
-  .signup .texts .textbtn { width: 196px; height: 34px; margin: 0 auto; font-size: 11px; }
+  .signup, .mono { width: 240px; max-width: 100%; margin-left: auto; margin-right: auto; }   /* NAME down to FOLLOW THE JOURNEY: one small group, centered under the church, sharing a left edge (Lane 2026-12-26) */
+  .signup { --f: var(--t); }
+  .signup label { display: block; font-size: var(--t); line-height: 20px; }
+  .signup input { width: 100%; height: 38px; margin: 5px 0 10px; padding: 0 8px; font-size: 16px; letter-spacing: 0; }   /* typed letters stay 16px: any smaller and iPhones zoom the page in */
+  .poster .signup button { width: 160px; height: 38px; font-size: var(--t); margin: 20px auto 0; }
+  .signup .welcome { font-size: 13.75px; padding: 24px 0; margin: 0; text-align: center; }   /* no wider than the form, or phones scroll sideways */
+  .signup .texts .textbtn { width: 196px; height: 38px; margin: 0 auto; font-size: 11px; }
   .textline { font-size: 14px; margin: 0; }
   .fine { font-size: 6px; margin-top: 12px; }
-  .mono { font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
+  .mono { margin-top: 30px; }
   [data-doors] .poster { padding-bottom: 122px; }   /* a little more paper under the tape */
   .doors { margin-top: 40px; gap: 7px; }
-  .doors a { height: 46px; font-size: 12.5px; }   /* small on the tape */
-  .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 11px; }
+  .doors a { height: 40px; font-size: 12.5px; }   /* small on the tape */
+  .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 12px; }
   .foot a { padding: 14px; }
   .foot svg { width: 20px; height: 20px; }
 }
