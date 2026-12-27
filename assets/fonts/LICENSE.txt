@@ -1,3 +1,8 @@
+Overpass Mono (OverpassMono-Regular.woff, letters and numbers only):
+Copyright (c) 2016 by Red Hat, Inc. All rights reserved.
+Licensed under the same SIL Open Font License, Version 1.1, printed below.
+
+Inter (Inter-Medium.woff2, Inter-SemiBold.woff2):
 Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
