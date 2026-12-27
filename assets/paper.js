@@ -18,7 +18,7 @@ var CONTACT = {
   box.className = 'contactbox';
   box.setAttribute('aria-labelledby', 'contact-title');
   box.innerHTML =
-    '<form class="note" novalidate>' +
+    '<form class="note" tabindex="-1" novalidate>' +
       '<h2 id="contact-title">CONTACT<button type="button" class="x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8"/></svg></button></h2>' +
       '<input name="from" type="email" autocomplete="email" inputmode="email" maxlength="120" required aria-label="Your email address" placeholder="FROM: (ENTER YOUR EMAIL ADDRESS)">' +
       '<div class="trap" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
@@ -36,6 +36,7 @@ var CONTACT = {
     if (form.classList.contains('sent')) { form.reset(); form.classList.remove('sent'); after.textContent = ''; cancel.textContent = 'CANCEL'; }
     send.disabled = false; send.textContent = 'SEND';
     if (!box.open) box.showModal();
+    form.focus({ preventScroll: true });                   /* not the X, so no box is drawn around it, and no keyboard pops up */
     document.documentElement.style.overflow = 'hidden';    /* the page behind stays still */
     box.offsetWidth;                                       /* so the fade starts from the closed look */
     box.classList.add('show');
