@@ -125,6 +125,13 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
 
   .mono { line-height: 1.45; }
 
+  .doors {
+    position: absolute;
+    left: calc(var(--u) * 104); width: calc(var(--u) * 522); top: calc(var(--u) * 776);
+    gap: calc(var(--u) * 12);
+  }
+  .doors a { height: calc(var(--u) * 22); font-size: calc(var(--u) * 9); }
+
   .foot {
     position: absolute;
     left: calc(var(--u) * 104); width: calc(var(--u) * 522);
@@ -168,6 +175,8 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .textline { font-size: 14px; margin: 0; }
   .fine { font-size: 6px; margin-top: 12px; }
   .mono { font-size: 12.5px; line-height: 1.5; margin-top: 26px; }
+  .doors { gap: 8px; margin-top: 30px; }
+  .poster .doors a { flex: 1 1 auto; height: 44px; font-size: 13px; }   /* GOOD SOIL gets more room than GO */
   .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 11px; }
   .foot a { padding: 14px; }
   .foot svg { width: 20px; height: 20px; }
@@ -217,6 +226,21 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .signup .textline { display: none; }
 }
 .mono { letter-spacing: .04em; }
+
+/* ---------- GO, GIVE, GOOD SOIL: outlined like the form boxes, so SUBMIT stays the one white button ---------- */
+.doors { display: flex; }
+.doors[hidden], .doors a[hidden] { display: none; }
+.doors a {
+  flex: 1 1 0; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--line); border-radius: 999px;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+  font-weight: 600; letter-spacing: .06em; line-height: 1;
+  text-shadow: 0 0 calc(var(--u) * 4) var(--glow);
+  box-shadow: 0 0 calc(var(--u) * 5) rgba(255,255,255,.1);
+  transition: background-color .25s, color .25s, text-shadow .25s;
+}
+.doors a:hover, .doors a:focus-visible { background-color: #ECECEA; color: #141618; text-shadow: none; outline: none; }
 
 /* ---------- footer: groupchat, contact, Instagram ---------- */
 .foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; line-height: 1; letter-spacing: .01em; }
@@ -331,6 +355,12 @@ html[data-preview] .switch {
     <span>FOLLOW THE JOURNEY</span>
   </p>
 
+  <nav class="doors" aria-label="Church Center" hidden>   <!-- three buttons at the bottom of the paper (Lane 2026-12-26); links in DOORS below -->
+    <a data-door="go">GO</a>
+    <a data-door="give">GIVE</a>
+    <a data-door="soil">GOOD SOIL</a>
+  </nav>
+
   <footer class="foot">
     <a class="chat glow" href="https://groupme.com/join_group/115045427/Tz7Ivjro" target="_blank" rel="noopener">GROUPCHAT</a>
     <a class="contact glow" id="contact" href="#">CONTACT US</a>
@@ -368,6 +398,28 @@ var TEXTS = {
   terms: "",
   privacy: ""
 };
+
+/* ---------- the three buttons at the bottom of the paper ----------
+   GO opens a Church Center form, GIVE opens giving, GOOD SOIL opens the small groups.
+   Keep on: false until all three pages are ready. Once it is true, a button with an empty link stays hidden.
+   See them any time: https://thegather.us/?preview=buttons */
+var DOORS = {
+  on: false,
+  go: "https://thegather.churchcenter.com/people/forms/1396429",
+  give: "",     /* will be https://thegather.churchcenter.com/giving once giving is set up */
+  soil: ""      /* will be https://thegather.churchcenter.com/groups once Good Soil is set up */
+};
+(function () {
+  var preview = /[?&]preview=buttons\b/.test(location.search);
+  if (!DOORS.on && !preview) return;
+  var row = document.querySelector('.doors');
+  row.querySelectorAll('[data-door]').forEach(function (door) {
+    var link = DOORS[door.getAttribute('data-door')];
+    if (link) { door.href = link; door.target = '_blank'; door.rel = 'noopener'; }
+    else door.hidden = !preview;
+  });
+  row.hidden = false;
+})();
 
 document.getElementById('contact').href = 'mailto:' + ['admin', 'thegather.us'].join('@');
 
