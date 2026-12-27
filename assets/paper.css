@@ -186,7 +186,7 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .doors a { height: 40px; font-size: 12.5px; }   /* small on the tape */
   .inner .poster { padding-bottom: 104px; }
   .inner .clip { left: 0; top: 0; width: 100%; height: calc(100% - 64px); }
-  .inner .church { position: absolute; right: -19%; top: 58px; width: 70%; margin: 0; }
+  .inner .church { position: absolute; right: -19%; top: 58px; width: 70%; width: max(53%, min(70%, calc((100svh - 512px) * .711))); margin: 0; }   /* shrinks on short screens so it never touches the verse */
   .big { margin: auto 0 0 -5px; padding-top: 170px; }   /* sits low, and always leaves the steeple showing */
   .big.go { font-size: min(172px, 39vw); }
   .big.soil { font-size: min(104px, 23.6vw); }
