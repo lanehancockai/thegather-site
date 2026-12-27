@@ -134,16 +134,6 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .verse { left: calc(var(--u) * 104); }
   .story { left: calc(var(--u) * 367); }
   .story p + p { margin-top: calc(var(--u) * 8); }
-  /* the form behind GET INVOLVED: GO and the arch stay where they are, and the form takes the place of the words */
-  .helpers { position: absolute; left: calc(var(--u) * 104); top: calc(var(--u) * 660); width: calc(var(--u) * 522); --f: calc(var(--u) * 9); }
-  .helpers .boxes { grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 8) calc(var(--u) * 14); grid-auto-flow: dense; }
-  .helpers .lead { font-size: calc(var(--u) * 10.85); margin-bottom: calc(var(--u) * 12); }
-  .helpers .wide { grid-column: span 2; }
-  .helpers .box input { height: calc(var(--u) * 18); margin-top: calc(var(--u) * 3); padding: 0 calc(var(--u) * 5); font-size: var(--f); }
-  .helpers fieldset { margin-top: calc(var(--u) * 13); }
-  .helpers .ask { padding-bottom: calc(var(--u) * 5); }
-  .helpers .ways { gap: calc(var(--u) * 6); }
-  .helpers .way span { height: calc(var(--u) * 19); padding: 0 calc(var(--u) * 10); font-size: calc(var(--u) * 7.6); }
   .poster .pill { width: calc(var(--u) * 150); height: calc(var(--u) * 21); margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * 9); }
 
   .foot {
@@ -202,17 +192,6 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
   .big.go { font-size: min(172px, 39vw); }
   .big.soil { font-size: min(104px, 23.6vw); }
   .big.give { font-size: min(150px, 34vw); }
-  .serving .church { width: min(53%, 215px); }   /* the form is long, so the arch keeps one size and stays above it */
-  .helpers { margin-top: 20px; --f: var(--t); }
-  .helpers .lead { font-size: var(--t); line-height: 20px; margin-bottom: 18px; }
-  .helpers .lead span { display: block; }
-  .helpers .boxes { grid-template-columns: 1fr 1fr; gap: 13px 12px; }
-  .helpers .wide { grid-column: span 2; }
-  .helpers .box input { height: 38px; margin-top: 5px; padding: 0 8px; font-size: 16px; letter-spacing: 0; }   /* 16px: any smaller and iPhones zoom the page in */
-  .helpers fieldset { margin-top: 24px; }
-  .helpers .ask { padding-bottom: 10px; }
-  .helpers .ways { gap: 8px; }
-  .helpers .way span { height: 38px; padding: 0 15px; font-size: 11.5px; }
   .verse { margin: 20px 0 22px; }
   .verse, .story { font-size: var(--t); line-height: 20px; }
   .story p + p { margin-top: 9px; }
@@ -321,36 +300,6 @@ html[data-motion="on"] .inner .church { animation-name: artglow; }
 .verse span, .story span { display: block; }
 .pill { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 
-/* the form behind GET INVOLVED (Lane 2026-12-27: not a white window, not like Temple's form, and keep GO): the same page as GO,
-   thin boxes like the sign-up on the main page, and ways to serve that turn white when tapped */
-.helpers { line-height: 1.4; }
-.helpers .boxes { display: grid; align-items: end; }
-.helpers .box { font-size: var(--f); line-height: 1.3; }
-.helpers .box input {
-  display: block; width: 100%;
-  background: transparent; border: 1.5px solid var(--line); border-radius: 0; -webkit-appearance: none; appearance: none; outline: none;
-  color: var(--ink); font-family: var(--sans); font-weight: 500; letter-spacing: .02em;
-  transition: border-color .25s, background .25s;
-}
-.helpers .box input:focus { border-color: var(--ink); background: rgba(230,230,228,.05); }
-.helpers fieldset { margin-inline: 0; padding: 0; border: 0; min-width: 0; }
-.helpers .ask { padding-inline: 0; font-size: var(--f); line-height: 1.3; }
-.helpers .ways { display: flex; flex-wrap: wrap; }
-.helpers .way { position: relative; cursor: pointer; }
-.helpers .way input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.helpers .way span {
-  display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; white-space: nowrap;
-  font-weight: 600; line-height: 1; letter-spacing: .05em;
-  transition: background-color .2s, color .2s, box-shadow .2s, border-color .2s;
-}
-.helpers .way input:hover + span { border-color: var(--ink); }
-.helpers .way input:focus-visible + span { outline: 1px solid var(--ink); outline-offset: 3px; }
-.helpers .way input:checked + span { background: #ECECEA; border-color: #ECECEA; color: #141618; box-shadow: 0 0 calc(var(--u) * 6) rgba(255,255,255,.22); }
-.helpers .pill:disabled { opacity: .6; cursor: default; }
-.helpers .thanks { display: none; outline: none; }
-.helpers.done > :not(.thanks) { display: none; }
-.helpers.done .thanks { display: block; }
-
 /* moving between pages: a quick fade, so the paper seems to stay put and only the words change */
 @view-transition { navigation: auto; }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .35s; }
@@ -400,6 +349,58 @@ html[data-motion="on"] .inner .church { animation-name: artglow; }
 .note.sent input, .note.sent textarea, .note.sent .send { display: none !important; }
 @media (max-width: 759px) { .contactbox[open] { place-items: start center; padding-top: 6dvh; } .note { height: min(520px, 66dvh); } }
 @media (prefers-reduced-motion: reduce) { .contactbox, .note { transition: none; } }
+
+/* ---------- the pop-up form behind GET INVOLVED (Lane 2026-12-27: a pop-up like templenewyorkcity.com, and no AI look) ----------
+   A real sheet laid over the page: the same arch, but as it was printed about 1540, black ink on its own paper.
+   Square corners, plain lines to write on, and a strip of the real tape to send it. No boxes, pills, glow, or shadow. */
+.sheet {
+  --w: min(452px, 100vw - 28px); --press: #1b1a18;
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 14px; border: 0;
+  background: rgba(0, 0, 0, 0); transition: background-color .3s;
+  overflow: hidden auto; overscroll-behavior: contain;
+}
+.sheet::backdrop { background: none; }
+.sheet[open] { display: flex; }
+.sheet.show { background: rgba(0, 0, 0, .66); }
+.sheet form {
+  position: relative; overflow: hidden; flex: none; width: var(--w); margin: auto; padding: calc(var(--w) * .505) 22px 24px;
+  background: #dfded8 url("paper-print.webp?v=1") 0 0 / 256px 256px; color: var(--press);
+  font: 500 12px/1.3 var(--sans);
+  transform: translateY(100dvh); transition: transform .42s cubic-bezier(.2, .8, .2, 1);   /* slides in like a sheet pushed across a table */
+}
+.sheet.show form { transform: none; }
+.sheet form:focus { outline: none; }
+.sheet .print { position: absolute; top: 0; right: calc(var(--w) * -.075); width: calc(var(--w) * .70); height: auto; pointer-events: none; }
+.sheet h2 { position: relative; margin: 0 0 22px -.05em; font-size: calc(var(--w) * .187); font-weight: 600; letter-spacing: -.055em; line-height: .86; }
+.sheet h2 span { display: block; }
+.sheet .shut { position: absolute; z-index: 1; left: 6px; top: 4px; padding: 16px; border: 0; background: none; color: inherit; font: inherit; line-height: 1; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sheet .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+.sheet .wide { grid-column: span 2; }
+.sheet label { display: block; }
+.sheet input, .sheet select {
+  display: block; width: 100%; height: 36px; margin: 0; padding: 4px 0 0; border: 0; border-bottom: 1.5px solid var(--press); border-radius: 0; outline: none;
+  -webkit-appearance: none; appearance: none; background: none; color: inherit;
+  font: 500 16px/1.2 var(--sans);   /* 16px, or iPhones zoom in */
+}
+.sheet select { cursor: pointer; padding-right: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%231b1a18'/%3E%3C/svg%3E") right 2px top 18px / 10px 6px no-repeat; }
+.sheet input:focus, .sheet select:focus { border-bottom-width: 3px; }
+.sheet input:-webkit-autofill { -webkit-text-fill-color: var(--press); transition: background-color 99999s; }
+.sheet .tape {
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; margin-top: 30px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: #E0DED8; font: 400 15px/1 "DM Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: .05em; transition: filter .2s;
+}
+.sheet .tape::before, .sheet .tape::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; background: url("tape-go.webp?v=6") left center / auto 100% no-repeat; }
+.sheet .tape::before { left: -4px; width: calc(50% + 5px); }
+.sheet .tape::after { right: -4px; width: calc(50% + 4px); background-position: right center; }
+.sheet .tape:hover { filter: brightness(1.25); }
+.sheet .tape:active { transform: translateY(1px); }
+.sheet .tape:disabled { cursor: default; }
+.sheet .tape:focus-visible, .sheet .shut:focus-visible { outline: 2px solid var(--press); outline-offset: 2px; }
+.sheet .thanks { display: none; font-size: 14px; line-height: 1.5; text-transform: uppercase; outline: none; padding-bottom: 30px; }
+.sheet .done .thanks { display: block; }
+.sheet .done .lines, .sheet .done .tape { display: none; }
+@media (max-width: 759px) { .sheet form { margin-top: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet form { transition: none; } }
 
 /* ---------- footer: groupchat, contact, Instagram ---------- */
 .foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; line-height: 1; letter-spacing: .01em; }
