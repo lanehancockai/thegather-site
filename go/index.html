@@ -10,7 +10,7 @@
 <meta property="og:title" content="GO | The Gather">
 <meta property="og:description" content="Jesus came to serve. So we serve too. Find your place in it.">
 <link rel="icon" type="image/png" href="../assets/church.png">
-<link rel="stylesheet" href="../assets/paper.css?v=7">
+<link rel="stylesheet" href="../assets/paper.css?v=8">
 </head>
 <body class="inner">
 <main class="poster">
@@ -32,7 +32,7 @@
     <p class="glow"><span>JESUS CAME TO SERVE.</span><span>SO WE SERVE TOO.</span></p>
     <p class="glow"><span>IT TAKES ALL OF US</span><span>TO WELCOME, PRAY, SET THE TABLE,</span><span>AND MAKE ROOM FOR ONE MORE.</span></p>
     <p class="glow"><span>YOUR GIFTS HAVE A PLACE HERE.</span><span>TELL US WHERE YOU WANT TO START.</span></p>
-    <a class="pill" id="join" href="https://thegather.churchcenter.com/people/forms/1396429">GET INVOLVED</a>   <!-- opens Join the Team below; the Church Center form is only the backup for very old phones -->
+    <a class="pill" data-home href="../serve/">GET INVOLVED</a>
   </div>
 
   <footer class="foot">
@@ -43,46 +43,6 @@
     </a>
   </footer>
 </main>
-<script src="../assets/paper.js?v=3"></script>
-<script>
-/* ---------- Join the Team ----------
-   Answers go to the Google Form "The Gather | Join the Team" in admin@thegather.us. Put its address and box numbers here once it is made.
-   Until then (action left empty) the answers go in as one message through the Contact Us form, so nobody is lost. */
-var JOIN = { action: "", first: "", last: "", email: "", phone: "", place: "", how: "" };
-(function () {
-  var link = document.getElementById('join');
-  var ways = ['WELCOME', 'PRAYER', 'WORSHIP', 'FOOD AND SETUP', 'KIDS', 'WHEREVER I AM NEEDED'];
-  var win = paperWindow('join-window', 'JOIN THE TEAM',
-    '<p class="lead">SHARE A FEW DETAILS<br>AND WE WILL REACH OUT TO YOU.</p>' +
-    '<div class="fields">' +
-      '<label>FIRST NAME<input name="first" type="text" autocomplete="given-name" maxlength="80" required></label>' +
-      '<label>LAST NAME<input name="last" type="text" autocomplete="family-name" maxlength="80" required></label>' +
-      '<label>EMAIL ADDRESS<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></label>' +
-      '<label>PHONE NUMBER (OPTIONAL)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30"></label>' +
-      '<label>WHAT CITY ARE YOU IN?<input name="place" type="text" maxlength="80" required></label>' +
-      '<label>HOW WOULD YOU LIKE TO SERVE?<select name="how" required><option value="" disabled selected hidden>SELECT ONE</option>' +
-        ways.map(function (way) { return '<option>' + way + '</option>'; }).join('') + '</select></label>' +
-    '</div>', 'SUBMIT');
-  if (!win) return;
-  var form = win.form;
-  link.setAttribute('role', 'button');
-  link.addEventListener('click', function (e) { e.preventDefault(); win.open(); });
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (form.website.value) { win.sent(['THANK YOU.']); return; }                          /* spam trap filled: a bot */
-    ['first', 'last', 'email', 'phone', 'place'].forEach(function (n) { form[n].value = form[n].value.trim(); });
-    if (!form.reportValidity()) return;                    /* jumps to the first empty box and says what is missing */
-    var body = new URLSearchParams(), v = function (n) { return form[n].value; };
-    if (JOIN.action) {
-      ['first', 'last', 'email', 'phone', 'place', 'how'].forEach(function (n) { body.append(JOIN[n], v(n)); });
-    } else {
-      body.append(CONTACT.emailField, v('email'));
-      body.append(CONTACT.messageField, 'JOIN THE TEAM\nName: ' + v('first') + ' ' + v('last') + '\nPhone: ' + (v('phone') || 'not given') +
-        '\nCity: ' + v('place') + '\nWants to serve in: ' + v('how'));
-    }
-    win.post(JOIN.action || CONTACT.action, body, ['THANK YOU.', 'WE WILL REACH OUT TO YOU.']);
-  });
-})();
-</script>
+<script src="../assets/paper.js?v=4"></script>
 </body>
 </html>
