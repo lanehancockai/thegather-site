@@ -1,0 +1,392 @@
+/* Inter (SIL Open Font License, assets/fonts/LICENSE.txt), in the clean grotesk style of Lane's album reference */
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("fonts/DMMono-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }   /* only for the printing on the tape */
+/* The look of every page on thegather.us: the main page, GO, and GOOD SOIL. Change it here and it changes everywhere.
+   Built from "The Gather - working.psd" (736 x 920). Every position below is the
+   Photoshop position in that canvas, scaled by --u (one design pixel).
+   Text is about 1.5x the Photoshop size so it reads well on a screen. */
+:root {
+  --ink: #E6E6E4;                 /* text colour from the PSD */
+  --line: rgba(230, 230, 228, .62);/* form lines and button box, 60% in the PSD */
+  --sans: "Inter", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;   /* one font all around (Lane 2026-12-26) */
+  --glow: rgba(255, 255, 255, .45);/* Outer Glow: white, 45%, size 4 */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; color: var(--ink); }
+body {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  font-family: var(--sans);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+p, h1, h2 { margin: 0; font-weight: 500; }
+.title { font-weight: 600; }
+
+/* ---------- the card ---------- */
+.poster { position: relative; }
+.card {
+  position: absolute;
+  background:
+    radial-gradient(ellipse 80% 80% at 57% 50%, rgba(0,0,0,0) 42%, rgba(0,0,0,.36) 100%),
+    url("card.jpg?v=2") center / cover no-repeat,
+    #1e2225;
+}
+.card::after {                       /* real paper edge: uneven cut, small chips, thin light rim (Lane 2026-12-26) */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: calc(var(--u) * 24) solid transparent;
+  border-image: url("card-edge.png?v=1") 60 stretch;
+}
+.dust { position: absolute; pointer-events: none; display: none; }
+.burn { position: absolute; pointer-events: none; }   /* the 5-minute burn (assets/burn.js) */
+.ash { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }   /* ash and sparks off the burning edge, behind the words */
+html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .dust { display: none; }   /* fully burned: plain black */
+.glow { --soft: calc(var(--u) * .2); filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4) var(--glow)); }   /* edges softened a touch, like ink on paper */
+/* words printed into the paper: letters filled with a grainy ink texture, and the
+   card's mottling shows faintly through them (Lane 2026-12-26) */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .mono { filter: blur(calc(var(--u) * .2)); }
+  .glow, .mono, .under {
+    background: url("ink.png?v=2") 0 0 / calc(var(--u) * 128) calc(var(--u) * 128) repeat;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    mix-blend-mode: screen;
+  }
+}
+.church { opacity: .34; }   /* 25% in the PSD; white linework */
+.church img { display: block; width: 100%; height: auto; }
+
+/* ---------- computers and tablets: the poster, laid out like Photoshop ---------- */
+@media (min-width: 760px) {
+  .poster {
+    --more: 0;                    /* extra paper at the bottom, for the taped buttons */
+    --w: max(680px, min(100vw, calc(100svh * 736 / 920)));
+    --u: calc(var(--w) / 736);
+    --b: 1.55;                    /* text size boost */
+    width: var(--w);
+    aspect-ratio: 736 / 920;
+  }
+  [data-doors] .poster {          /* 66 longer; most of that comes out of the empty black above the paper */
+    --more: 66;
+    --w: max(680px, min(100vw, calc(100svh * 736 / 936)));
+    aspect-ratio: 736 / 986; margin-top: calc(var(--u) * -50);
+  }
+  .burn { left: 0; top: 0; width: 100%; height: 100%; }   /* bigger than the paper, so flames can rise past its edges */
+  .card, .dust { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * (737 + var(--more))); }
+  .at {
+    position: absolute;
+    --f: calc(var(--fs) * var(--u) * var(--b));
+    font-size: var(--f);
+    line-height: 1.2;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u) - .25 * var(--f));
+    white-space: nowrap;
+  }
+  .right { left: auto; right: calc((736 - var(--rx)) * var(--u)); }
+  .center { transform: translateX(-50%); }
+  .lines span { display: block; }
+  .lines .gap { height: calc(var(--f) * 1.2 * var(--gap, 1)); }
+  .space .under { position: absolute; left: 0; top: calc(100% + var(--u) * 15); }
+
+  .church {
+    position: absolute;
+    left: calc(var(--u) * 383); top: calc(var(--u) * 434.5); width: calc(var(--u) * 220);
+  }
+
+  /* NAME down to FOLLOW THE JOURNEY: one group, its middle lined up with the church's middle */
+  .signup {
+    position: absolute;
+    left: calc(var(--u) * 177); top: calc(var(--u) * var(--sy, 509));
+    width: calc(var(--u) * 150);
+    --f: calc(var(--u) * 9);
+  }
+  .signup label { display: block; font-size: var(--f); line-height: 1.2; }
+  .signup input {
+    width: 100%; height: calc(var(--u) * 15);
+    margin: calc(var(--u) * 3) 0 calc(var(--u) * 7);
+    padding: 0 calc(var(--u) * 4);
+    font-size: var(--f);
+  }
+  .signup button { height: calc(var(--u) * 20); margin-top: calc(var(--u) * 4); font-size: var(--f); }
+  .welcome { font-size: calc(var(--f) * 1.15); padding-top: calc(var(--u) * 24); }
+  .signup.texting .welcome { padding-top: calc(var(--u) * 6); }
+  .texts { margin: calc(var(--u) * 9) calc(var(--u) * -30) 0; }
+  .signup .texts .textbtn { height: calc(var(--u) * 17); width: calc(var(--u) * 122); margin: 0 auto; font-size: calc(var(--u) * 7.2); }
+  .textline { font-size: var(--f); }
+  .fine { font-size: calc(var(--u) * 5); margin-top: calc(var(--u) * 8); }
+
+  .mono { line-height: 1.45; }
+
+  .doors { position: absolute; left: calc(var(--u) * 104); width: calc(var(--u) * 522); top: calc(var(--u) * 798); gap: calc(var(--u) * 20); }
+  .doors a { height: calc(var(--u) * 42); font-size: calc(var(--u) * 11.5); }   /* small on the tape */
+
+  /* GO, GIVE, and GOOD SOIL: the big word sits low on the left, the verse and the sentences line up under it */
+  .inner .clip { left: calc(var(--u) * 85); top: calc(var(--u) * 92); width: calc(var(--u) * 560); height: calc(var(--u) * (737 + var(--more))); }
+  .inner .church { left: auto; right: calc(var(--u) * -96); top: calc(var(--u) * 38); width: calc(var(--u) * 360); }
+  .big { position: absolute; left: calc(var(--u) * 97); bottom: calc(var(--u) * 352); }
+  .big.go { font-size: calc(var(--u) * 232); }
+  .big.soil { font-size: calc(var(--u) * 142); }
+  .big.give { font-size: calc(var(--u) * 196); }
+  .verse, .story { position: absolute; top: calc(var(--u) * 664); font-size: calc(var(--u) * 10.85); line-height: 1.4; white-space: nowrap; }
+  .verse { left: calc(var(--u) * 104); }
+  .story { left: calc(var(--u) * 367); }
+  .story p + p { margin-top: calc(var(--u) * 8); }
+  .poster .pill { width: calc(var(--u) * 150); height: calc(var(--u) * 21); margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * 9); }
+
+  .foot {
+    position: absolute;
+    left: calc(var(--u) * 104); width: calc(var(--u) * 522);
+    top: calc(var(--u) * (856 + var(--more))); height: calc(var(--u) * 32);
+    font-size: calc(var(--u) * 7 * 1.55);
+  }
+  .foot svg { width: calc(var(--u) * 16); height: calc(var(--u) * 16); }
+}
+
+/* ---------- phones: same pieces, stacked ---------- */
+@media (max-width: 759px) {
+  body { place-items: start stretch; }
+  .poster {
+    --u: 1px;
+    --t: min(12.75px, 3.44vw);   /* one text size for phones, letters as tall as the ones on Lane's reference page (2026-12-26); a touch smaller on the narrowest phones so no line runs off */
+    margin: 14px;
+    min-height: calc(100svh - 28px);
+    padding: 26px 22px 104px;
+    display: flex; flex-direction: column;
+  }
+  .card { inset: 0 0 64px 0; }
+  .burn { left: -14px; top: -14px; width: calc(100% + 28px); height: calc(100% - 50px); }   /* out to the screen edges, for the flames */
+  .dust { left: 0; top: 0; width: 100%; height: calc(100% - 64px); }   /* a canvas needs a real size, or it grows */
+  .card { background-image:
+    radial-gradient(ellipse 90% 70% at 55% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.36) 100%),
+    url("card-tall.jpg?v=2"); background-size: auto, cover; background-position: center; }
+  .poster > :not(.card):not(.dust):not(.burn):not(.ash):not(.foot):not(.clip) { position: relative; }
+  .at { font-size: var(--t); line-height: 20px; }
+  .corner-row { display: flex; justify-content: space-between; }
+  .title { font-size: 13.75px; text-align: center; margin: 72px 0 40px; }
+  .expanding { margin-bottom: 6px; }
+  .space .under { margin-top: 8px; background: none; mix-blend-mode: normal; }   /* in the flow here, so the parent's ink already covers it */
+  .lines span { display: block; }
+  .lines .gap { height: 8px; }
+  .church { display: block; width: min(46%, 160px); margin: 34px auto 30px; }   /* about as wide as Submit (Lane 2026-12-26) */
+  .signup, .mono { width: 240px; max-width: 100%; margin-left: auto; margin-right: auto; }   /* NAME down to FOLLOW THE JOURNEY: one small group, centered under the church, sharing a left edge (Lane 2026-12-26) */
+  .signup { --f: var(--t); }
+  .signup label { display: block; font-size: var(--t); line-height: 20px; }
+  .signup input { width: 100%; height: 38px; margin: 5px 0 10px; padding: 0 8px; font-size: 16px; letter-spacing: 0; }   /* typed letters stay 16px: any smaller and iPhones zoom the page in */
+  .poster .signup button { width: 160px; height: 38px; font-size: var(--t); margin: 20px auto 0; }
+  .signup .welcome { font-size: 13.75px; padding: 24px 0; margin: 0; text-align: center; }   /* no wider than the form, or phones scroll sideways */
+  .signup .texts .textbtn { width: 196px; height: 38px; margin: 0 auto; font-size: 11px; }
+  .textline { font-size: 14px; margin: 0; }
+  .fine { font-size: 6px; margin-top: 12px; }
+  .mono { margin-top: 30px; }
+  [data-doors] .poster { padding-bottom: 122px; }   /* a little more paper under the tape */
+  .doors { margin-top: 40px; gap: 7px; }
+  .doors a { height: 40px; font-size: 12.5px; }   /* small on the tape */
+  .inner .poster { padding-bottom: 104px; }
+  .inner .clip { left: 0; top: 0; width: 100%; height: calc(100% - 64px); }
+  .inner .church { position: absolute; right: -19%; top: 58px; width: 70%; margin: 0; }
+  .big { margin: auto 0 0 -5px; padding-top: 170px; }   /* sits low, and always leaves the steeple showing */
+  .big.go { font-size: min(172px, 39vw); }
+  .big.soil { font-size: min(104px, 23.6vw); }
+  .big.give { font-size: min(150px, 34vw); }
+  .verse { margin: 20px 0 22px; }
+  .verse, .story { font-size: var(--t); line-height: 20px; }
+  .story p + p { margin-top: 9px; }
+  .poster .pill { width: 160px; height: 38px; margin-top: 26px; font-size: var(--t); }
+  .foot { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64px; font-size: 12px; }
+  .foot a { padding: 14px; }
+  .foot svg { width: 20px; height: 20px; }
+}
+
+/* ---------- form pieces ---------- */
+.signup input {
+  display: block;
+  background: transparent;
+  border: 1.5px solid var(--line);     /* boxes, drawn like the Sign Up button (Lane 2026-12-26) */
+  border-radius: 0;
+  -webkit-appearance: none; appearance: none;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: .02em;
+  outline: none;
+  transition: border-color .25s, background .25s;
+}
+.signup input:focus { border-color: var(--ink); background: rgba(230,230,228,.05); }
+.signup button, .signup .textbtn, .pill {     /* white, round SUBMIT button (Lane 2026-12-26) */
+  display: block; width: 100%;
+  background: #ECECEA url("ink.png?v=2") 0 0 / calc(var(--u) * 128) calc(var(--u) * 128) repeat;
+  background-blend-mode: soft-light;
+  border: 0;
+  border-radius: 999px;
+  color: #141618;
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: .06em;
+  cursor: pointer;
+  box-shadow: 0 0 calc(var(--u) * 6) rgba(255,255,255,.22);
+  transition: background-color .25s, box-shadow .25s;
+}
+.signup button:hover, .signup button:focus-visible, .signup .textbtn:hover, .signup .textbtn:focus-visible, .pill:hover, .pill:focus-visible { background-color: #D6D6D4; box-shadow: 0 0 calc(var(--u) * 8) rgba(255,255,255,.3); outline: none; }
+.signup button:disabled { opacity: .6; cursor: default; }
+.trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.welcome { display: none; text-align: center; white-space: nowrap; margin: 0 -25%; }
+.signup.done .field, .signup.done button { display: none; }
+.signup.done .welcome { display: block; }
+.texts { text-align: center; }
+.signup .textbtn { display: none; align-items: center; justify-content: center; text-decoration: none; }
+.fine { line-height: 1.5; letter-spacing: .03em; color: rgba(230,230,228,.46); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* tiny and quiet on purpose (Lane 2026-12-26) */
+.fine a { color: inherit; }
+@media (max-width: 759px), (hover: none) and (pointer: coarse) {   /* phones and tablets get the button; computers get the number to text */
+  .signup .textbtn { display: flex; }
+  .signup .textline { display: none; }
+}
+.mono { letter-spacing: .04em; }
+
+/* ---------- GO, GIVE, GOOD SOIL: strips of black cloth tape stuck on the paper by hand, with the words printed small in
+   the center, from Lane's tape reference. No shadow anywhere, and all three sit straight (Lane 2026-12-26). Each strip shows the left end and the right end of a long picture,
+   so nothing stretches. Tape maker: the-gather-tape.py ---------- */
+.doors { display: flex; }
+.doors a {
+  position: relative; isolation: isolate; flex: 1 1 auto;
+  display: flex; align-items: center; justify-content: center;
+  color: #E0DED8; text-decoration: none; white-space: nowrap;
+  font-family: "DM Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 400; line-height: 1; letter-spacing: .05em;
+  transition: filter .2s, transform .2s;
+}
+.doors a::before, .doors a::after {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
+  background: var(--tape) left center / auto 100% no-repeat;
+}
+.doors a::before { left: 0; width: calc(50% + 1px); }
+.doors a::after { right: 0; width: 50%; background-position: right center; }
+.doors span { display: block; padding-left: .05em; }   /* evens out the letter spacing, so centered really is centered */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .doors span {                       /* slightly worn ink, like the printing on real tape */
+    background: url("ink.png?v=2") 0 0 / 128px 128px repeat;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+[data-door="go"]   { --tape: url("tape-go.webp?v=6"); }
+[data-door="give"] { --tape: url("tape-give.webp?v=6"); }
+[data-door="soil"] { --tape: url("tape-soil.webp?v=6"); }
+.doors[hidden], .doors a[hidden] { display: none; }
+.doors a:hover { filter: brightness(1.18); }
+.doors a:active { transform: translateY(1px); }
+.doors a:focus-visible { outline: 1px solid var(--line); outline-offset: 3px; }
+
+/* ---------- inner pages: GO, GIVE, and GOOD SOIL (Lane picked this layout 2026-12-26: one big word, its own Renaissance building running off the edge) ---------- */
+.back { color: inherit; text-decoration: none; }
+.back::after { content: ""; position: absolute; inset: -14px; }   /* easier to tap */
+.big { font-weight: 600; letter-spacing: -.055em; line-height: .84; padding-right: .1em; }   /* the padding keeps the last letter whole */
+.clip { overflow: hidden; pointer-events: none; opacity: .76; }   /* cuts the building off at the edge of the paper */
+.poster > .clip { position: absolute; }
+.verse p, .story p { margin: 0; }
+.verse span, .story span { display: block; }
+.pill { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* moving between pages: a quick fade, so the paper seems to stay put and only the words change */
+@view-transition { navigation: auto; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .35s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ---------- contact window (Lane 2026-12-26: "the effect" of Contact Us on templenewyorkcity.com):
+   the page stays where it is and dims, and a sheet of light paper opens on top ---------- */
+.contactbox {
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0;
+  background: rgba(0, 0, 0, 0); transition: background-color .28s;
+  overflow: auto; overscroll-behavior: contain;
+}
+.contactbox::backdrop { background: none; }
+.contactbox[open] { display: grid; place-items: center; }
+.contactbox.show { background: rgba(0, 0, 0, .62); }
+.note {
+  width: min(410px, 100%); height: min(560px, 100%); min-height: 300px;
+  display: flex; flex-direction: column;
+  background: #ECECEA url("ink.png?v=2") 0 0 / 128px 128px repeat; background-blend-mode: soft-light;
+  color: #141618; border-radius: 11px;
+  font: 500 13px/1.4 var(--sans);
+  opacity: 0; transform: translateY(18px) scale(.985);
+  transition: opacity .28s, transform .28s cubic-bezier(.2, .7, .2, 1);
+}
+.show .note { opacity: 1; transform: none; }
+.note h2 { position: relative; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-align: center; line-height: 48px; border-bottom: 1px solid rgba(20, 22, 24, .14); }
+.note .x { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; border: 0; background: none; cursor: pointer; color: #ECECEA; }
+.note .x::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: #8d8f8f; }
+.note .x svg { position: absolute; inset: 10px; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.note input:not([tabindex="-1"]), .note textarea {
+  display: block; width: 100%; margin: 0; padding: 13px 16px; border: 0; border-radius: 0; outline: none; resize: none;
+  background: none; color: inherit; font: 500 16px/1.4 var(--sans);   /* 16px: any smaller and iPhones zoom the page in */
+}
+.note input:not([tabindex="-1"]) { border-bottom: 1px solid rgba(20, 22, 24, .14); }
+.note textarea { flex: 1; min-height: 90px; }
+.note ::placeholder { color: #6d7071; opacity: 1; font-size: 13px; letter-spacing: .02em; }
+.note input:focus-visible, .note textarea:focus-visible { box-shadow: inset 2px 0 0 #141618; }
+.note .row { display: flex; justify-content: flex-end; gap: 6px; padding: 10px; border-top: 1px solid rgba(20, 22, 24, .14); }
+.note .row button { width: 130px; height: 38px; border: 0; border-radius: 999px; cursor: pointer; font: 600 12.5px/1 var(--sans); letter-spacing: .06em; }
+.note .cancel { background: #d2d3d2; color: #141618; }
+.note .send { background: #1b1e20; color: #ECECEA; }
+.note button:focus-visible { outline: 2px solid #141618; outline-offset: 2px; }
+.note .after { display: none; flex: 1; place-content: center; text-align: center; padding: 20px; gap: 10px; }
+.note .after a { color: inherit; }
+.note.sent .after { display: grid; }
+.note.sent input, .note.sent textarea, .note.sent .send { display: none !important; }
+@media (max-width: 759px) { .contactbox[open] { place-items: start center; padding-top: 6dvh; } .note { height: min(520px, 66dvh); } }
+@media (prefers-reduced-motion: reduce) { .contactbox, .note { transition: none; } }
+
+/* ---------- footer: groupchat, contact, Instagram ---------- */
+.foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; line-height: 1; letter-spacing: .01em; }
+.foot .chat { grid-column: 1; justify-self: start; white-space: nowrap; }   /* opens the GroupMe; Lane wants it called GROUPCHAT */
+.foot .contact { grid-column: 2; white-space: nowrap; }
+.foot .ig { grid-column: 3; justify-self: end; display: flex; }
+.foot a { color: var(--ink); text-decoration: none; transition: opacity .2s; }
+.foot a:hover { opacity: .7; }
+.foot a:focus-visible { outline: 1px solid var(--line); outline-offset: 4px; }
+.foot svg { fill: none; stroke: currentColor; stroke-width: 1.8; filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(255,255,255,.4)); }
+
+/* ---------- gentle motion (only when turned on) ---------- */
+html[data-motion="on"] .glow { animation: breathe 7.5s ease-in-out infinite; }   /* loops forever */
+html[data-motion="on"] .church { animation: churchglow 9s ease-in-out infinite; }
+html[data-motion="on"] .dust { display: block; }
+@keyframes breathe {
+  0%, 100% { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4) rgba(255,255,255,.42)); }
+  38%      { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 5) rgba(255,255,255,.62)); }
+  41%      { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4) rgba(255,255,255,.48)); }
+  44%      { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 5) rgba(255,255,255,.60)); }
+  70%      { filter: blur(var(--soft)) drop-shadow(0 0 calc(var(--u) * 4.5) rgba(255,255,255,.50)); }
+}
+@keyframes churchglow {
+  0%, 100% { opacity: .34; }
+  45%      { opacity: .46; }
+  48%      { opacity: .38; }
+  52%      { opacity: .44; }
+}
+/* church glitch: a plain flicker, like a screen losing signal for a moment, every 16 s (Lane 2026-12-26) */
+html[data-motion="on"] .church img { animation: church-flicker 16s steps(1) -8s infinite; }   /* first flicker about 5.6 s in */
+@keyframes church-flicker {
+  0%, 85%, 88.2%, 100% { opacity: 1; transform: none; }
+  85.4% { opacity: .35; transform: translateX(calc(var(--u) * .8)); }
+  85.9% { opacity: 1;   transform: none; }
+  86.4% { opacity: .55; transform: translateX(calc(var(--u) * -.5)); }
+  86.8% { opacity: .2;  transform: none; }
+  87.4% { opacity: .8;  transform: translateX(calc(var(--u) * .3)); }
+  87.8% { opacity: 1;   transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="on"] .glow, html[data-motion="on"] .church,
+  html[data-motion="on"] .church img { animation: none; }
+  html[data-motion="on"] .dust { display: none; }
+}
+
+/* ---------- preview-only switch ---------- */
+.switch { display: none; }
+html[data-preview] .switch {
+  display: flex; position: fixed; z-index: 10; left: 50%; bottom: 14px; transform: translateX(-50%);
+  border: 1px solid rgba(230,230,228,.4); background: rgba(0,0,0,.75); backdrop-filter: blur(6px);
+  font: 700 11px/1 var(--sans); letter-spacing: .06em;
+}
+.switch button { background: none; border: 0; color: rgba(230,230,228,.55); font: inherit; padding: 10px 14px; cursor: pointer; }
+.switch button[aria-pressed="true"] { color: #000; background: var(--ink); }
