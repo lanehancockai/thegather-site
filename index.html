@@ -69,7 +69,7 @@
     <span>FOLLOW THE JOURNEY</span>
   </p>
 
-  <nav class="doors" aria-label="Church Center" hidden>   <!-- three buttons at the bottom of the paper (Lane 2026-12-26); links in DOORS below -->
+  <nav class="doors" aria-label="More pages" hidden>   <!-- three buttons at the bottom of the paper (Lane 2026-12-26); links in DOORS below -->
     <a data-door="go"><span>GO</span></a>
     <a data-door="give"><span>GIVE</span></a>
     <a data-door="soil"><span>GOOD SOIL</span></a>
@@ -115,10 +115,12 @@ var TEXTS = {
 
 /* ---------- the three buttons at the bottom of the paper ----------
    Each one opens our own page (go, give, and good-soil folders), and the button on that page opens Church Center.
-   Keep on: false until all three are ready, then also take the "noindex" line out of the three pages. Once it is true, a button with an empty link stays hidden.
-   See them any time: https://thegather.us/?preview=buttons */
+   GO and GOOD SOIL are shown to everyone (Lane, 2026-12-27). GIVE waits until giving works in Church Center: then empty the quotes after hide.
+   The three pages still have a "noindex" line, which keeps them out of Google. Take it out when Lane wants them listed.
+   See all three any time: https://thegather.us/?preview=buttons */
 var DOORS = {
-  on: false,
+  on: true,
+  hide: "give",
   go: "go/",
   give: "give/",
   soil: "good-soil/"
@@ -128,9 +130,10 @@ var DOORS = {
   if (!DOORS.on && !preview) return;
   var row = document.querySelector('.doors');
   row.querySelectorAll('[data-door]').forEach(function (door) {
-    var link = DOORS[door.getAttribute('data-door')];
+    var name = door.getAttribute('data-door'), link = DOORS[name];
+    if (name === DOORS.hide && !preview) { door.hidden = true; return; }
     if (/^https:/.test(link)) { door.href = link; door.target = '_blank'; door.rel = 'noopener'; }
-    else if (link) door.href = link + (DOORS.on ? '' : '?preview=buttons');
+    else if (link) door.href = link + (preview ? '?preview=buttons' : '');
     else door.hidden = !preview;
   });
   row.hidden = false;
