@@ -25,15 +25,14 @@
 
   <h1 class="big give glow">GIVE</h1>
 
-  <!-- first draft of the words, from Lane's vision page; Lane still to okay them -->
+  <!-- the verse is ESV, word for word; the words after it and GIVE NOW are from Lane's direction (2026-12-27), Lane still to okay the wording -->
   <div class="verse">
     <p class="glow"><span>GOD LOVES A CHEERFUL GIVER.</span><span>2 CORINTHIANS 9:7 ESV</span></p>
   </div>
   <div class="story">
-    <p class="glow"><span>WE GIVE GENEROUSLY.</span></p>
-    <p class="glow"><span>WE HONOR GOD WITH OUR FIRSTFRUITS.</span><span>WE STEWARD WHAT HE HAS GIVEN US.</span></p>
-    <p class="glow"><span>ONLINE GIVING IS OPENING SOON.</span></p>
-    <a class="pill" data-home href="../#signup">ACCESS UPDATES</a>
+    <p class="glow"><span>WHAT GOD STARTS IN ONE ROOM</span><span>HE CAN CARRY AROUND THE WORLD.</span></p>
+    <p class="glow"><span>GIVING IS HOW WE TRUST HIM</span><span>WITH WHAT COMES NEXT:</span><span>PEOPLE MEETING JESUS,</span><span>FAMILIES MADE WHOLE,</span><span>AND DOORS ONLY HE CAN OPEN.</span></p>
+    <a class="pill" href="#" aria-live="polite">GIVE NOW</a>
   </div>
 
   <footer class="foot">
@@ -45,17 +44,19 @@
   </footer>
 </main>
 <script>
-/* When giving is set up in Church Center, put the link between the quotes:
+/* When giving is turned on in Church Center, put the link between the quotes:
    https://thegather.churchcenter.com/giving
-   The last line then changes to YOU CAN GIVE ONLINE. and the button becomes GIVE ONLINE. */
+   Until then GIVE NOW stays on the page, and a tap says OPENING SOON for a moment (that link shows an error while giving is off). */
 var GIVING = "";
-if (GIVING) {
-  var pill = document.querySelector('.pill'), lines = document.querySelectorAll('.story p span');
-  lines[lines.length - 1].textContent = 'YOU CAN GIVE ONLINE.';
-  pill.textContent = 'GIVE ONLINE';
-  pill.removeAttribute('data-home');
-  pill.href = GIVING; pill.target = '_blank'; pill.rel = 'noopener';
-}
+(function () {
+  var pill = document.querySelector('.pill'), back;
+  if (GIVING) { pill.href = GIVING; pill.target = '_blank'; pill.rel = 'noopener'; return; }
+  pill.setAttribute('role', 'button');
+  pill.addEventListener('click', function (e) {
+    e.preventDefault(); pill.textContent = 'OPENING SOON'; clearTimeout(back);
+    back = setTimeout(function () { pill.textContent = 'GIVE NOW'; }, 3000);
+  });
+})();
 </script>
 <script src="../assets/paper.js?v=2"></script>
 </body>
