@@ -1,4 +1,4 @@
-/* Shared by every page on thegather.us: the contact window, the way back, and the drifting dust and stars. */
+/* Shared by every page on thegather.us: the paper window and Contact Us, the way back, and the drifting dust and stars. */
 
 /* ---------- contact window ----------
    Messages go to the Google Form "The Gather | Contact" in admin@thegather.us, which fills a Google Sheet of the
@@ -9,82 +9,93 @@ var CONTACT = {
   emailField: "entry.605860498",
   messageField: "entry.1507842718"
 };
-(function () {
-  var link = document.getElementById('contact');
-  var to = ['admin', 'thegather.us'].join('@');
-  link.href = 'mailto:' + to;                              /* still works on very old phones */
+
+/* the light paper window that opens over the page: used by Contact Us on every page, and by Join the Team on the GO page.
+   name: its class, heading: the title, inside: the boxes, sendWord: what the dark button says */
+function paperWindow(name, heading, inside, sendWord) {
   var box = document.createElement('dialog');
-  if (!box.showModal) return;
-  box.className = 'contactbox';
-  box.setAttribute('aria-labelledby', 'contact-title');
+  if (!box.showModal) return null;                         /* very old phones: the plain link still works */
+  box.className = 'contactbox ' + name;
+  box.setAttribute('aria-labelledby', name + '-title');
   box.innerHTML =
     '<form class="note" tabindex="-1" novalidate>' +
-      '<h2 id="contact-title">CONTACT<button type="button" class="x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8"/></svg></button></h2>' +
-      '<input name="from" type="email" autocomplete="email" inputmode="email" maxlength="120" required aria-label="Your email address" placeholder="FROM: (ENTER YOUR EMAIL ADDRESS)">' +
+      '<h2 id="' + name + '-title">' + heading + '<button type="button" class="x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8"/></svg></button></h2>' +
+      inside +
       '<div class="trap" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
-      '<textarea name="message" maxlength="3000" required aria-label="Your message" placeholder="WRITE YOUR MESSAGE"></textarea>' +
       '<div class="after" role="status" aria-live="polite"></div>' +
-      '<div class="row"><button type="button" class="cancel">CANCEL</button><button type="submit" class="send">SEND</button></div>' +
+      '<div class="row"><button type="button" class="cancel">CANCEL</button><button type="submit" class="send">' + sendWord + '</button></div>' +
     '</form>';
   document.body.appendChild(box);
   var form = box.querySelector('form'), after = box.querySelector('.after');
   var send = box.querySelector('.send'), cancel = box.querySelector('.cancel');
-  var closing = 0;
+  var closing = 0, w = { form: form, send: send };
 
-  function open() {
+  w.open = function () {
     clearTimeout(closing);
     if (form.classList.contains('sent')) { form.reset(); form.classList.remove('sent'); after.textContent = ''; cancel.textContent = 'CANCEL'; }
-    send.disabled = false; send.textContent = 'SEND';
+    send.disabled = false; send.textContent = sendWord;
     if (!box.open) box.showModal();
+    box.scrollTop = 0;
     form.focus({ preventScroll: true });                   /* not the X, so no box is drawn around it, and no keyboard pops up */
     document.documentElement.style.overflow = 'hidden';    /* the page behind stays still */
     box.offsetWidth;                                       /* so the fade starts from the closed look */
     box.classList.add('show');
-  }
-  function close() {
+  };
+  w.close = function () {
     box.classList.remove('show');
     clearTimeout(closing);
     closing = setTimeout(function () { box.close(); document.documentElement.style.overflow = ''; }, 280);
-  }
-  function sent(lines) {
+  };
+  w.sent = function (lines) {                              /* the thank you: each line is words, or a ready-made link */
     after.textContent = '';
-    lines.forEach(function (line) {
-      var p = document.createElement('p');
-      if (line === to) { var a = document.createElement('a'); a.href = 'mailto:' + to; a.textContent = to.toUpperCase(); p.appendChild(a); }
-      else p.textContent = line;
-      after.appendChild(p);
-    });
+    lines.forEach(function (line) { var p = document.createElement('p'); p.append(line); after.appendChild(p); });
     form.classList.add('sent');
+    box.scrollTop = 0;
     cancel.textContent = 'CLOSE';
     cancel.focus();
-  }
+  };
+  w.post = function (action, body, lines) {                /* sends to a Google Form */
+    send.disabled = true; send.textContent = 'SENDING';
+    fetch(action, { method: 'POST', mode: 'no-cors', body: body })
+      .then(function () { w.sent(lines); })
+      .catch(function () { send.disabled = false; send.textContent = 'TRY AGAIN'; });
+  };
 
-  link.addEventListener('click', function (e) { e.preventDefault(); open(); });
-  cancel.addEventListener('click', close);
-  box.querySelector('.x').addEventListener('click', close);
-  box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });          /* the Escape key */
-  box.addEventListener('mousedown', function (e) { if (e.target === box) close(); });     /* a tap outside the window */
+  cancel.addEventListener('click', w.close);
+  box.querySelector('.x').addEventListener('click', w.close);
+  box.addEventListener('cancel', function (e) { e.preventDefault(); w.close(); });          /* the Escape key */
+  box.addEventListener('mousedown', function (e) { if (e.target === box) w.close(); });     /* a tap outside the window */
+  return w;
+}
 
+(function () {
+  var link = document.getElementById('contact');
+  var to = ['admin', 'thegather.us'].join('@');
+  link.href = 'mailto:' + to;                              /* still works on very old phones */
+  var win = paperWindow('contact-window', 'CONTACT',
+    '<input name="from" type="email" autocomplete="email" inputmode="email" maxlength="120" required aria-label="Your email address" placeholder="FROM: (ENTER YOUR EMAIL ADDRESS)">' +
+    '<textarea name="message" maxlength="3000" required aria-label="Your message" placeholder="WRITE YOUR MESSAGE"></textarea>', 'SEND');
+  if (!win) return;
+  var form = win.form;
+  link.addEventListener('click', function (e) { e.preventDefault(); win.open(); });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var from = form.from.value.trim(), message = form.message.value.trim();
     form.from.value = from;
-    if (form.website.value) { sent(['THANK YOU.']); return; }                             /* spam trap filled: a bot */
+    if (form.website.value) { win.sent(['THANK YOU.']); return; }                          /* spam trap filled: a bot */
     if (!from || !form.from.checkValidity()) { form.from.focus(); form.from.reportValidity(); return; }
     if (!message) { form.message.focus(); form.message.reportValidity(); return; }
     if (!CONTACT.action) {
       location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Message from thegather.us') +
         '&body=' + encodeURIComponent(message + '\n\nFrom: ' + from);
-      sent(['YOUR EMAIL APP IS OPENING.', 'PRESS SEND THERE TO FINISH.', 'NOTHING OPENED? WRITE TO', to]);
+      var a = document.createElement('a'); a.href = 'mailto:' + to; a.textContent = to.toUpperCase();
+      win.sent(['YOUR EMAIL APP IS OPENING.', 'PRESS SEND THERE TO FINISH.', 'NOTHING OPENED? WRITE TO', a]);
       return;
     }
-    send.disabled = true; send.textContent = 'SENDING';
     var body = new URLSearchParams();
     body.append(CONTACT.emailField, from);
     body.append(CONTACT.messageField, message);
-    fetch(CONTACT.action, { method: 'POST', mode: 'no-cors', body: body })
-      .then(function () { sent(['THANK YOU.', 'WE WILL WRITE YOU BACK.']); })
-      .catch(function () { send.disabled = false; send.textContent = 'TRY AGAIN'; });
+    win.post(CONTACT.action, body, ['THANK YOU.', 'WE WILL WRITE YOU BACK.']);
   });
 })();
 
