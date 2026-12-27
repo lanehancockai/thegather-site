@@ -10,7 +10,7 @@
 <meta property="og:title" content="GO | The Gather">
 <meta property="og:description" content="Jesus came to serve. So we serve too. Find your place in it.">
 <link rel="icon" type="image/png" href="../assets/church.png">
-<link rel="stylesheet" href="../assets/paper.css?v=9">
+<link rel="stylesheet" href="../assets/paper.css?v=10">
 </head>
 <body class="inner">
 <main class="poster">
@@ -43,47 +43,45 @@
     </a>
   </footer>
 </main>
-<!-- the pop-up form. The picture is the same arch as it was printed about 1540. Lane still to okay the list of ways to serve -->
+<!-- the pop-up form, laid out like the one on templenewyorkcity.com that Lane sent, in our own words and font. Lane still to okay the list of ways to serve -->
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
   <form tabindex="-1" novalidate>
-    <button type="button" class="shut">CLOSE</button>
-    <img class="print" src="../assets/art-go-print.webp?v=1" alt="" width="800" height="792" loading="lazy">
-    <h2 id="sheet-title"><span>GET</span> <span>INVOLVED</span></h2>
-    <div class="lines">
-      <label>FIRST NAME<input name="first" type="text" autocomplete="given-name" maxlength="80" required></label>
-      <label>LAST NAME<input name="last" type="text" autocomplete="family-name" maxlength="80" required></label>
-      <label class="wide">EMAIL<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></label>
-      <label>CITY<input name="place" type="text" autocomplete="address-level2" maxlength="80" required></label>
-      <label>PHONE (OPTIONAL)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30"></label>
-      <label class="wide">WHERE DO YOU WANT TO START?
-        <select name="how" required>
-          <option value=""></option>
-          <option>Welcome</option>
-          <option>Prayer</option>
-          <option>Worship</option>
-          <option>Food and setup</option>
-          <option>Kids</option>
-          <option>Wherever I am needed</option>
-        </select></label>
-    </div>
-    <div class="trap" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
-    <button class="tape" type="submit">SUBMIT</button>
+    <h2 id="sheet-title">Build with us</h2>
+    <p class="lead"><span>Tell us who you are.</span> <span>We want to serve with you.</span></p>
     <p class="thanks" role="status" aria-live="polite" tabindex="-1"></p>
+    <label>First Name<input name="first" type="text" autocomplete="given-name" maxlength="80" required></label>
+    <label>Last Name<input name="last" type="text" autocomplete="family-name" maxlength="80" required></label>
+    <label>Email Address<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></label>
+    <label>Phone Number (optional)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30"></label>
+    <label>Where do you live?<input name="place" type="text" autocomplete="address-level2" maxlength="80" required></label>
+    <label>Where do you want to start?
+      <select name="how" required>
+        <option value="">Choose one</option>
+        <option>Welcome</option>
+        <option>Prayer</option>
+        <option>Worship</option>
+        <option>Food and setup</option>
+        <option>Kids</option>
+        <option>Wherever I am needed</option>
+      </select></label>
+    <div class="trap" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <button class="submit" type="submit"><span>SUBMIT</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1l14 14M15 1L1 15"/></svg></button>
   </form>
 </dialog>
 <script src="../assets/paper.js?v=4"></script>
 <script>
-/* Answers go to the Google Form "The Gather | Get Involved" in admin@thegather.us. Put its address and box numbers here once it is made.
+/* Answers go to the Google Form "The Gather | Build With Us" in admin@thegather.us. Put its address and box numbers here once it is made.
    Until then (action left empty) the answers go in as one message through the Contact Us form, so nobody is lost. */
 var INVOLVED = { action: "", first: "", last: "", email: "", phone: "", place: "", how: "" };
 (function () {
   var link = document.getElementById('involved'), box = document.getElementById('sheet');
   if (!box.showModal) return;                              /* very old phones: the plain link still works */
-  var form = box.querySelector('form'), send = box.querySelector('.tape'), thanks = box.querySelector('.thanks'), closing = 0;
+  var form = box.querySelector('form'), send = box.querySelector('.submit'), say = send.querySelector('span'), thanks = box.querySelector('.thanks'), closing = 0;
   function open() {
     clearTimeout(closing);
     if (form.classList.contains('done')) { form.reset(); form.classList.remove('done'); }
-    send.disabled = false; send.textContent = 'SUBMIT';
+    send.disabled = false; say.textContent = 'SUBMIT';
     if (!box.open) box.showModal();
     box.scrollTop = 0;
     form.focus({ preventScroll: true });                   /* no keyboard pops up until a line is tapped */
@@ -97,12 +95,11 @@ var INVOLVED = { action: "", first: "", last: "", email: "", phone: "", place: "
     closing = setTimeout(function () { box.close(); document.documentElement.style.overflow = ''; }, 420);
   }
   function done(first) {
-    thanks.textContent = 'Thank you' + (first ? ', ' + first : '') + '. We will reach out.';
+    thanks.textContent = 'Thank you' + (first ? ', ' + first : '') + '. We will reach out soon.';
     form.classList.add('done'); box.scrollTop = 0; thanks.focus({ preventScroll: true });
   }
   link.setAttribute('role', 'button');
   link.addEventListener('click', function (e) { e.preventDefault(); open(); });
-  link.addEventListener('pointerdown', function () { box.querySelector('.print').loading = 'eager'; });
   box.querySelector('.shut').addEventListener('click', close);
   box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });          /* the Escape key */
   box.addEventListener('mousedown', function (e) { if (e.target === box) close(); });     /* a tap outside the sheet */
@@ -117,12 +114,12 @@ var INVOLVED = { action: "", first: "", last: "", email: "", phone: "", place: "
     if (INVOLVED.action) Object.keys(v).forEach(function (n) { body.append(INVOLVED[n], v[n]); });
     else {
       body.append(CONTACT.emailField, v.email);
-      body.append(CONTACT.messageField, 'GET INVOLVED\nName: ' + v.first + ' ' + v.last + '\nPhone: ' + (v.phone || 'not given') + '\nCity: ' + v.place + '\nWants to start with: ' + v.how);
+      body.append(CONTACT.messageField, 'BUILD WITH US\nName: ' + v.first + ' ' + v.last + '\nPhone: ' + (v.phone || 'not given') + '\nCity: ' + v.place + '\nWants to start with: ' + v.how);
     }
-    send.disabled = true; send.textContent = 'SENDING';
+    send.disabled = true; say.textContent = 'SENDING';
     fetch(INVOLVED.action || CONTACT.action, { method: 'POST', mode: 'no-cors', body: body })
       .then(function () { done(v.first); })
-      .catch(function () { send.disabled = false; send.textContent = 'TRY AGAIN'; });
+      .catch(function () { send.disabled = false; say.textContent = 'TRY AGAIN'; });
   });
 })();
 </script>
