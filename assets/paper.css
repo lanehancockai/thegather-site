@@ -284,16 +284,16 @@ html[data-burnt] .card, html[data-burnt] .burn, html[data-motion][data-burnt] .d
 .big { font-weight: 600; letter-spacing: -.055em; line-height: .84; padding-right: .1em; }   /* the padding keeps the last letter whole */
 .clip { overflow: hidden; pointer-events: none; opacity: .76; }   /* cuts the building off at the edge of the paper */
 .poster > .clip { position: absolute; }
-/* the old art on GO, GIVE, and GOOD SOIL: brighter than the church, with the same soft glow around it (Lane 2026-12-26) */
+/* the old art on GO, GIVE, and GOOD SOIL: pale lines on dark stone, washed out like an old print, with only a faint glow (Lane 2026-12-27) */
 .inner .clip { opacity: 1; }
-.inner .church { opacity: .62; }
-.inner .church img { filter: drop-shadow(0 0 3px rgba(255,255,255,.35)) drop-shadow(0 0 20px rgba(255,255,255,.42)); }
+.inner .church { opacity: .80; }
+.inner .church img { filter: drop-shadow(0 0 2px rgba(255,255,255,.16)) drop-shadow(0 0 18px rgba(255,255,255,.14)); }
 html[data-motion="on"] .inner .church { animation-name: artglow; }
 @keyframes artglow {
-  0%, 100% { opacity: .60; }
-  45%      { opacity: .74; }
-  48%      { opacity: .65; }
-  52%      { opacity: .72; }
+  0%, 100% { opacity: .74; }
+  45%      { opacity: .86; }
+  48%      { opacity: .78; }
+  52%      { opacity: .84; }
 }
 .verse p, .story p { margin: 0; }
 .verse span, .story span { display: block; }
